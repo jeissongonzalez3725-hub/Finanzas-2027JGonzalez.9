@@ -1,0 +1,3289 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0A0B0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Finanzas 2027 — inDrive &amp; NKD 125</title>
+
+  <!-- Tailwind CSS & Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts para selector tipográfico -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #0A0B0A;
+      --bg-card: #131514;
+      --bg-soft: #1A1D1B;
+      --border-subtle: #232725;
+      --accent-green: #22C55E;
+      --accent-rose: #E879A9;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Bricolage Grotesque', sans-serif;
+    }
+
+    /* Presets tipográficos */
+    body[data-font="organica"] {
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Bricolage Grotesque', sans-serif;
+    }
+    body[data-font="moderna"] {
+      --font-body: 'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+    }
+    body[data-font="editorial"] {
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Instrument Serif', serif;
+    }
+    body[data-font="tecnica"] {
+      --font-body: 'Inter', sans-serif;
+      --font-display: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: #F3F4F6;
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.015em;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Textura de grano fino sobre fondo y tarjetas */
+    .global-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .surface-card {
+      position: relative;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1.15rem;
+      overflow: hidden;
+      box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.85);
+    }
+
+    .surface-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    }
+
+    .surface-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .surface-soft {
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+    }
+
+    /* Animaciones suaves de vistas */
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: viewFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Pantalla de bienvenida opaca y cinematográfica */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: #060807;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 1;
+      transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1), filter 1.8s ease;
+    }
+
+    #intro-overlay.intro-closing {
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    #intro-overlay.intro-hidden {
+      display: none;
+    }
+
+    @keyframes introReveal {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-stagger-1 { animation: introReveal 1.3s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+    .intro-stagger-2 { animation: introReveal 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.95s both; }
+    .intro-stagger-3 { animation: introReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.75s both; }
+    .intro-stagger-4 { animation: introReveal 1.4s cubic-bezier(0.22, 1, 0.36, 1) 2.45s both; }
+
+    @keyframes floatMote {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.35; }
+      50%      { transform: translateY(-16px) scale(1.18); opacity: 0.85; }
+    }
+
+    .intro-mote {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: floatMote 5.5s ease-in-out infinite;
+    }
+
+    @keyframes introProgressAnim {
+      from { width: 0%; }
+      to   { width: 100%; }
+    }
+
+    .intro-progress-run {
+      animation: introProgressAnim 8.5s linear forwards;
+    }
+
+    /* Pulso sutil para el puntico rosado */
+    @keyframes rosePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 121, 169, 0.65); }
+      50%      { box-shadow: 0 0 0 5px rgba(232, 121, 169, 0); }
+    }
+    .pink-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background-color: #E879A9;
+      display: inline-block;
+      animation: rosePulse 1.8s ease-in-out infinite;
+    }
+
+    /* Inputs y ranges */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #232725;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #22C55E;
+      border: 2px solid #0A0B0A;
+      cursor: pointer;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0B0A; }
+    ::-webkit-scrollbar-thumb { background: #232725; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #323835; }
+  </style>
+</head>
+<body data-font="organica" class="selection:bg-[#22C55E]/25">
+  <div class="global-grain" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       INTRO MÍSTICA AUTOMÁTICA (OPACA, LENTA Y CON MELODÍA)
+       ============================================================ -->
+  <div id="intro-overlay" onclick="wakeIntroAudio()" role="dialog" aria-label="Bienvenida">
+    <!-- Niebla sutil sobre fondo negro mate sólido -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      <div class="absolute top-1/4 left-1/4 w-80 h-80 rounded-full bg-[#22C55E]/[0.09] blur-[120px]"></div>
+      <div class="absolute bottom-1/4 right-1/4 w-72 h-72 rounded-full bg-[#E879A9]/[0.07] blur-[120px]"></div>
+      <div class="intro-mote w-2 h-2 bg-[#22C55E]/60" style="top: 22%; left: 26%; animation-delay: 0s;"></div>
+      <div class="intro-mote w-1.5 h-1.5 bg-[#E879A9]/60" style="top: 68%; left: 74%; animation-delay: 1.4s;"></div>
+      <div class="intro-mote w-1.5 h-1.5 bg-[#86EFAC]/50" style="top: 34%; left: 72%; animation-delay: 2.3s;"></div>
+      <div class="intro-mote w-2 h-2 bg-[#22C55E]/40" style="top: 74%; left: 28%; animation-delay: 0.8s;"></div>
+    </div>
+
+    <div class="relative z-10 max-w-lg w-full text-center space-y-6 px-2">
+      <!-- Emblema minimalista -->
+      <div class="intro-stagger-1 inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#131514] border border-[#22C55E]/35 shadow-2xl mx-auto">
+        <svg class="w-7 h-7 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l2.2 5.4L20 10.5l-4.5 3.7 1.4 5.8L12 16.9 7.1 20l1.4-5.8L4 10.5l5.8-2.1L12 3z" />
+        </svg>
+      </div>
+
+      <!-- Saludo -->
+      <div class="intro-stagger-2 space-y-1.5">
+        <p class="text-[11px] uppercase tracking-[0.28em] text-[#22C55E]/90 font-medium">Finanzas 2027 · Tu Espacio</p>
+        <h1 class="font-display text-2xl sm:text-3xl font-semibold text-[#F9FAFB] leading-snug">
+          Hola y bienvenido de nuevo, Jeisson
+        </h1>
+      </div>
+
+      <!-- Frase aleatoria de ánimo (alto contraste sobre tarjeta mate) -->
+      <div class="intro-stagger-3 rounded-2xl bg-[#101312] border border-[#232725] px-5 py-5 shadow-2xl">
+        <p id="intro-quote" class="text-sm sm:text-base text-[#E5E7EB] leading-relaxed font-normal"></p>
+      </div>
+
+      <!-- Línea de progreso silenciosa -->
+      <div class="intro-stagger-4 space-y-2 max-w-xs mx-auto">
+        <div class="w-full h-1 rounded-full bg-[#1A1D1B] overflow-hidden">
+          <div id="intro-progress-bar" class="h-full bg-gradient-to-r from-[#22C55E] to-[#E879A9] rounded-full"></div>
+        </div>
+        <p id="intro-audio-hint" class="text-[11px] text-[#6B7280]">Toca la pantalla si tu navegador pausó la melodía</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CONTENEDOR PRINCIPAL DE LA APLICACIÓN
+       ============================================================ -->
+  <div class="relative z-10 max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6 pb-20 space-y-5">
+
+    <!-- ENCABEZADO SUPERIOR -->
+    <header class="surface-card p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/35 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display text-lg sm:text-xl font-semibold text-[#F3F4F6] truncate">Finanzas 2027</h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#1A1D1B] border border-[#232725] text-[#22C55E] font-medium">inDrive &amp; NKD 125</span>
+          </div>
+          <p id="header-date-line" class="text-[11px] text-[#9CA3AF] truncate">Guardado automático local activo</p>
+        </div>
+      </div>
+
+      <!-- Botones de utilidad -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-install-pwa" type="button" onclick="triggerInstallPWA()" class="hidden px-2.5 py-1.5 rounded-lg bg-[#22C55E] text-[#0A0B0A] text-xs font-semibold hover:bg-[#16A34A] transition-colors">
+          Instalar
+        </button>
+
+        <button type="button" onclick="replayIntro()" title="Repetir bienvenida" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#D1D5DB] transition-colors">
+          Bienvenida
+        </button>
+
+        <button id="btn-sound-toggle" type="button" onclick="toggleSound()" title="Activar o silenciar sonidos" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#22C55E] transition-colors">
+          Sonido: ON
+        </button>
+
+        <button type="button" onclick="openFontModal()" title="Cambiar tipografía" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs font-semibold text-[#D1D5DB] transition-colors">
+          Aa
+        </button>
+
+        <button id="btn-undo" type="button" onclick="undoLastAction()" disabled title="Deshacer último cambio" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] text-xs text-[#9CA3AF] disabled:opacity-40 hover:enabled:border-[#E879A9]/40 hover:enabled:text-[#E879A9] transition-colors">
+          Deshacer
+        </button>
+
+        <button type="button" onclick="openConfigModal()" title="Configuración de deudas, moto y metas" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-xs text-[#F3F4F6] inline-flex items-center gap-1.5 transition-colors">
+          <svg class="w-3.5 h-3.5 text-[#22C55E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>Config</span>
+        </button>
+
+        <button type="button" onclick="openBackupModal()" title="Respaldo JSON y archivos PWA" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#D1D5DB] transition-colors">
+          Respaldo
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN DE PESTAÑAS CON PUNTICO ROSADO -->
+    <nav class="surface-card p-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5" aria-label="Secciones principales">
+      <button type="button" data-tab="calendar" onclick="switchTab('calendar')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2">
+        <span>Día a Día</span>
+      </button>
+      <button type="button" data-tab="plan" onclick="switchTab('plan')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2">
+        <span>Plan 2027</span>
+        <span id="dot-plan" class="pink-dot hidden" title="Actualizado con tu última jornada"></span>
+      </button>
+      <button type="button" data-tab="card" onclick="switchTab('card')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2">
+        <span>Tarjeta de Crédito</span>
+        <span id="dot-card" class="pink-dot hidden" title="Actualizado con tu última jornada"></span>
+      </button>
+      <button type="button" data-tab="moto" onclick="switchTab('moto')" class="tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2">
+        <span>Mi NKD 125</span>
+        <span id="dot-moto" class="pink-dot hidden" title="Actualizado con tu última jornada"></span>
+      </button>
+    </nav>
+
+    <!-- ============================================================
+         VISTA 1: DÍA A DÍA (KPIs + CASCADA 3 NIVELES + CALENDARIO)
+         ============================================================ -->
+    <section id="view-calendar" class="tab-view space-y-5 view-enter">
+
+      <!-- 4 KPIs Principales -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="surface-card p-3.5 sm:p-4 space-y-1">
+          <span class="text-[11px] text-[#9CA3AF]">Saldo total actual</span>
+          <p id="kpi-total" class="font-display text-lg sm:text-2xl font-semibold text-[#F3F4F6] tabular-nums">$0</p>
+          <p id="kpi-total-sub" class="text-[11px] text-[#6B7280] truncate">Base inicial: $340.000</p>
+        </div>
+
+        <div class="surface-card p-3.5 sm:p-4 space-y-1">
+          <span class="text-[11px] text-[#9CA3AF]">Disponible Nivel 3</span>
+          <p id="kpi-free" class="font-display text-lg sm:text-2xl font-semibold text-[#22C55E] tabular-nums">$0</p>
+          <p id="kpi-free-sub" class="text-[11px] text-[#6B7280] truncate">Completa Nivel 1 y 2</p>
+        </div>
+
+        <div class="surface-card p-3.5 sm:p-4 space-y-1">
+          <span class="text-[11px] text-[#9CA3AF]">Pagos fuertes (10–14)</span>
+          <p id="kpi-heavy-block" class="font-display text-lg sm:text-2xl font-semibold text-[#E879A9] tabular-nums">$0</p>
+          <p id="kpi-heavy-sub" class="text-[11px] text-[#6B7280] truncate">Bloque crítico del mes</p>
+        </div>
+
+        <div class="surface-card p-3.5 sm:p-4 space-y-1">
+          <span class="text-[11px] text-[#9CA3AF]">Próxima obligación</span>
+          <p id="kpi-next-bill" class="font-display text-lg sm:text-2xl font-semibold text-[#F3F4F6] tabular-nums">$0</p>
+          <p id="kpi-next-bill-sub" class="text-[11px] text-[#6B7280] truncate">Sin pendientes</p>
+        </div>
+      </div>
+
+      <!-- TARJETA DE CASCADA POR PRIORIDAD (3 NIVELES) -->
+      <div class="surface-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="coverage-heading" class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">Cascada · Preparando Enero 2027</h2>
+              <span id="coverage-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#1A1D1B] text-[#9CA3AF]">Calculando...</span>
+            </div>
+            <p id="coverage-message" class="text-xs text-[#9CA3AF]">Tu saldo llena primero las deudas del mes, luego la cuota de tu NKD 125 y después tus metas personales.</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="cascade-target-month" onchange="onChangeCascadeTargetMonth(this.value)" class="bg-[#1A1D1B] border border-[#232725] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none focus:border-[#22C55E]/60"></select>
+          </div>
+        </div>
+
+        <!-- 3 Bloques de la Cascada -->
+        <div id="cascade-levels-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-3.5"></div>
+
+        <!-- Traducción a jornadas + Pills de deudas -->
+        <div class="pt-2 border-t border-[#232725] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <p id="coverage-days-hint" class="text-xs text-[#D1D5DB]"></p>
+          <div id="coverage-pills" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </div>
+
+      <!-- CALENDARIO EN VIVO + INSPECTOR DEL DÍA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+        <!-- Calendario -->
+        <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeCalMonth(-1)" class="w-8 h-8 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-[#D1D5DB] flex items-center justify-center">‹</button>
+              <h3 id="cal-month-title" class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6] min-w-[140px] text-center">Diciembre 2026</h3>
+              <button type="button" onclick="changeCalMonth(1)" class="w-8 h-8 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-[#D1D5DB] flex items-center justify-center">›</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="goToRealToday()" class="px-2.5 py-1.5 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#22C55E] text-xs font-medium hover:bg-[#22C55E]/25">Hoy</button>
+              <button type="button" onclick="openMonthSummaryModal()" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#D1D5DB]">Ver cierre del mes</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] uppercase tracking-wider text-[#6B7280] font-medium">
+            <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+          </div>
+
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <!-- Resumen rápido de gasolina y comisión del mes en el calendario -->
+          <div id="cal-month-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-[#232725] text-xs"></div>
+        </div>
+
+        <!-- Inspector del día seleccionado -->
+        <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-[#22C55E] font-medium">Registro del día</span>
+              <h3 id="inspector-date-title" class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">Hoy</h3>
+            </div>
+            <button id="btn-clear-day" type="button" onclick="clearSelectedDay()" class="hidden px-2.5 py-1 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#E879A9]/50 text-[11px] text-[#E879A9]">
+              Borrar día
+            </button>
+          </div>
+
+          <!-- Selector Trabajé vs Día sin rodar -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#0E100F] border border-[#232725]">
+            <button id="mode-work-btn" type="button" onclick="setInspectorMode('work')" class="py-2 rounded-lg text-xs font-semibold transition-all">Trabajé inDrive</button>
+            <button id="mode-off-btn" type="button" onclick="setInspectorMode('off')" class="py-2 rounded-lg text-xs font-semibold transition-all">Día sin rodar</button>
+          </div>
+
+          <!-- Formulario Trabajo inDrive -->
+          <div id="inspector-work-form" class="space-y-3">
+            <!-- Presets rápidos -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="applyWorkPresetKey('bueno')" class="p-2 rounded-xl bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-center transition-colors">
+                <span class="block text-[11px] font-semibold text-[#22C55E]">Día bueno</span>
+                <span id="preset-bueno-sub" class="block text-[10px] text-[#9CA3AF] tabular-nums">$100k bruto</span>
+              </button>
+              <button type="button" onclick="applyWorkPresetKey('normal')" class="p-2 rounded-xl bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-center transition-colors">
+                <span class="block text-[11px] font-semibold text-[#F3F4F6]">Normal</span>
+                <span id="preset-normal-sub" class="block text-[10px] text-[#9CA3AF] tabular-nums">$80k bruto</span>
+              </button>
+              <button type="button" onclick="applyWorkPresetKey('bajo')" class="p-2 rounded-xl bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-center transition-colors">
+                <span class="block text-[11px] font-semibold text-[#9CA3AF]">Suave</span>
+                <span id="preset-bajo-sub" class="block text-[10px] text-[#6B7280] tabular-nums">$60k bruto</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-[11px] text-[#9CA3AF] block mb-1">Bruto ($)</label>
+                <input id="inp-gross" type="number" min="0" step="1000" oninput="updateLiveEnvelopesPreview()" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-2.5 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none focus:border-[#22C55E]/60" placeholder="100000" />
+              </div>
+              <div>
+                <label class="text-[11px] text-[#9CA3AF] block mb-1">Gasolina ($)</label>
+                <input id="inp-gas" type="number" min="0" step="1000" oninput="updateLiveEnvelopesPreview()" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-2.5 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none focus:border-[#22C55E]/60" placeholder="20000" />
+              </div>
+              <div>
+                <label class="text-[11px] text-[#9CA3AF] block mb-1">App / Com. ($)</label>
+                <input id="inp-app" type="number" min="0" step="500" oninput="updateLiveEnvelopesPreview()" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-2.5 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none focus:border-[#22C55E]/60" placeholder="8000" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-[#9CA3AF] block mb-1">Nota opcional</label>
+              <input id="inp-work-note" type="text" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none focus:border-[#22C55E]/60" placeholder="Ej: Turno mañana, buena tarifa..." />
+            </div>
+
+            <!-- Impacto en vivo sobre la Cascada -->
+            <div class="rounded-xl bg-[#0E100F] border border-[#232725] p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[#9CA3AF]">Ganancia neta del día</span>
+                <strong id="preview-day-net" class="text-[#22C55E] text-sm tabular-nums">$0</strong>
+              </div>
+              <div id="preview-envelopes-grid" class="space-y-1.5 text-[11px]"></div>
+            </div>
+
+            <button type="button" onclick="saveWorkDay()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold transition-colors">
+              Guardar jornada y actualizar Cascada
+            </button>
+          </div>
+
+          <!-- Formulario Día sin rodar -->
+          <div id="inspector-off-form" class="hidden space-y-3">
+            <p class="text-xs text-[#9CA3AF]">¿Cuál fue el motivo de este día libre?</p>
+            <div class="grid grid-cols-2 gap-2" id="off-reasons-grid">
+              <button type="button" onclick="selectOffReason('Estudio')" data-reason="Estudio" class="off-reason-btn py-2.5 px-3 rounded-xl border text-xs font-medium">Estudio</button>
+              <button type="button" onclick="selectOffReason('Descanso')" data-reason="Descanso" class="off-reason-btn py-2.5 px-3 rounded-xl border text-xs font-medium">Descanso / Novia</button>
+              <button type="button" onclick="selectOffReason('Taller NKD')" data-reason="Taller NKD" class="off-reason-btn py-2.5 px-3 rounded-xl border text-xs font-medium">Taller NKD</button>
+              <button type="button" onclick="selectOffReason('Otro')" data-reason="Otro" class="off-reason-btn py-2.5 px-3 rounded-xl border text-xs font-medium">Otro</button>
+            </div>
+            <input id="inp-off-note" type="text" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none focus:border-[#22C55E]/60" placeholder="Nota opcional del día..." />
+            <button type="button" onclick="saveOffDay()" class="w-full py-2.5 rounded-xl bg-[#1A1D1B] border border-[#22C55E]/50 hover:bg-[#22C55E]/15 text-[#22C55E] text-xs font-semibold transition-colors">
+              Guardar día sin rodar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RUTA CRONOLÓGICA DE FECHAS + MOVIMIENTOS EXTRA -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Ruta cronológica del mes objetivo -->
+        <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 id="timeline-title" class="font-display text-base font-semibold text-[#F3F4F6]">Ruta cronológica de pagos</h3>
+              <p class="text-xs text-[#9CA3AF]">Ordenada por fecha de vencimiento con los días exactos que faltan.</p>
+            </div>
+          </div>
+
+          <div id="timeline-bills-list" class="space-y-2"></div>
+
+          <!-- Cuentas regresivas separadas Tecno (Junio) y SOAT (Octubre) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#232725]">
+            <div id="mini-countdown-tecno" class="surface-soft p-3 space-y-1"></div>
+            <div id="mini-countdown-soat" class="surface-soft p-3 space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- Movimientos extra (ingresos/gastos fuera de inDrive) -->
+        <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-semibold text-[#F3F4F6]">Movimientos extra</h3>
+              <p class="text-xs text-[#9CA3AF]">Salidas, ingresos adicionales o ajustes a tu saldo.</p>
+            </div>
+            <button type="button" onclick="openExtraMoveModal()" class="px-3 py-1.5 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/40 text-[#22C55E] text-xs font-semibold hover:bg-[#22C55E]/25 shrink-0">
+              + Movimiento
+            </button>
+          </div>
+
+          <div id="extra-moves-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VISTA 2: PLAN 2027 (CHECKLIST POR COLORES + GRÁFICA ANUAL)
+         ============================================================ -->
+    <section id="view-plan" class="tab-view hidden space-y-5 view-enter">
+      <!-- Banner de impacto tras actualizar Día a Día -->
+      <div id="update-banner-plan" class="hidden surface-card p-3.5 sm:p-4 border-[#E879A9]/40 bg-[#E879A9]/[0.05]"></div>
+
+      <!-- Selector de meses 2027 -->
+      <div class="surface-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">Mapa mensual 2027</h2>
+            <p class="text-xs text-[#9CA3AF]">Toca cualquier mes para ver sus obligaciones, cuotas de moto y metas personales.</p>
+          </div>
+          <span id="plan-year-summary" class="text-xs text-[#22C55E] font-medium tabular-nums"></span>
+        </div>
+        <div id="plan-months-bar" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Checklist mensual enriquecido por colores -->
+        <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 id="plan-month-heading" class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">Enero 2027</h3>
+              <p id="plan-month-subtitle" class="text-xs text-[#9CA3AF]"></p>
+            </div>
+            <div id="plan-close-month-box" class="flex items-center gap-2"></div>
+          </div>
+
+          <!-- Leyenda de colores sobrios -->
+          <div class="flex items-center gap-3 flex-wrap text-[11px] text-[#9CA3AF] pb-1 border-b border-[#232725]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#E879A9]"></span>Obligación pendiente</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>Pagada / Cumplida</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#6EE7B7]"></span>Cuota Moto NKD</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#D1D5DB]"></span>Metas Nivel 3</span>
+          </div>
+
+          <!-- Obligaciones fijas -->
+          <div class="space-y-2">
+            <h4 class="text-[11px] uppercase tracking-wider text-[#9CA3AF] font-semibold">1. Obligaciones fijas del mes</h4>
+            <div id="plan-bills-checklist" class="space-y-2"></div>
+          </div>
+
+          <!-- Cuotas Moto NKD 125 -->
+          <div class="space-y-2 pt-2 border-t border-[#232725]">
+            <h4 class="text-[11px] uppercase tracking-wider text-[#6EE7B7] font-semibold">2. Cuotas mensuales Moto NKD 125</h4>
+            <div id="plan-moto-checklist" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Metas Nivel 3 -->
+          <div class="space-y-2 pt-2 border-t border-[#232725]">
+            <h4 class="text-[11px] uppercase tracking-wider text-[#D1D5DB] font-semibold">3. Metas personales (Nivel 3)</h4>
+            <div id="plan-level3-checklist" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Gráfica anual de obligaciones -->
+        <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-base font-semibold text-[#F3F4F6]">Carga fija mes a mes (2027)</h3>
+            <p class="text-xs text-[#9CA3AF]">Visualiza cuándo termina Addi (Ene), arranca el Estudio (Feb) y cierra Heiner (May).</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="plan-chart"></canvas>
+          </div>
+          <div class="surface-soft p-3 text-xs text-[#9CA3AF] leading-relaxed">
+            <strong class="text-[#F3F4F6]">Tip de estrategia:</strong> Si algún servicio sube o baja de precio durante el año, abre <strong class="text-[#22C55E]">Config</strong> arriba y aplica el cambio solo desde ese mes en adelante.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VISTA 3: TARJETA DE CRÉDITO (ABONOS REALES + SIMULADOR)
+         ============================================================ -->
+    <section id="view-card" class="tab-view hidden space-y-5 view-enter">
+      <!-- Banner de impacto tras actualizar Día a Día -->
+      <div id="update-banner-card" class="hidden surface-card p-3.5 sm:p-4 border-[#E879A9]/40 bg-[#E879A9]/[0.05]"></div>
+
+      <!-- Resumen real de deuda -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="surface-card p-4 sm:p-5 space-y-2 md:col-span-2">
+          <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-[#E879A9]">Deuda real actual</span>
+              <h2 id="card-remaining-txt" class="font-display text-2xl sm:text-3xl font-semibold text-[#F3F4F6] tabular-nums">$3.600.000</h2>
+              <p id="card-paid-sub" class="text-xs text-[#9CA3AF] mt-0.5 tabular-nums">Abonado a capital: $0 de $3.600.000 (0%)</p>
+            </div>
+            <button type="button" onclick="openCardPaymentModal()" class="px-3.5 py-2 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold transition-colors shrink-0">
+              + Registrar abono a capital
+            </button>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-[#1A1D1B] overflow-hidden mt-2">
+            <div id="card-progress-bar" class="h-full bg-gradient-to-r from-[#22C55E] to-[#86EFAC] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <p id="card-n3-hint" class="text-xs text-[#22C55E]/90 pt-1"></p>
+        </div>
+
+        <div class="surface-card p-4 sm:p-5 space-y-2 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-[#9CA3AF]">Proyección con abono extra</span>
+            <p id="sim-months-out" class="font-display text-2xl font-semibold text-[#22C55E] mt-1">12 meses</p>
+            <p id="sim-interest-saved" class="text-xs text-[#9CA3AF] mt-1">Ajusta el deslizador para simular tu salida de deuda.</p>
+          </div>
+          <div class="pt-2 border-t border-[#232725] text-[11px] text-[#9CA3AF]">
+            Cuota mínima base: <strong class="text-[#F3F4F6] tabular-nums">$192.500/mes</strong> (día 14)
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulador + Historial de abonos -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 surface-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-semibold text-[#F3F4F6]">Simulador de salida acelerada</h3>
+              <p class="text-xs text-[#9CA3AF]">Calcula cuántos meses te ahorras sumando tu meta de Nivel 3.</p>
+            </div>
+            <strong id="sim-extra-val" class="text-sm text-[#22C55E] tabular-nums">+$200.000/mes</strong>
+          </div>
+
+          <input id="sim-extra-slider" type="range" min="0" max="600000" step="25000" value="200000" oninput="renderCardSimulator()" />
+
+          <div class="relative h-56 w-full">
+            <canvas id="card-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 surface-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-display text-base font-semibold text-[#F3F4F6]">Historial de abonos a capital</h3>
+          <div id="card-payments-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         VISTA 4: MI AKT NKD 125 (2021)
+         ============================================================ -->
+    <section id="view-moto" class="tab-view hidden space-y-5 view-enter">
+      <!-- Banner de impacto tras actualizar Día a Día -->
+      <div id="update-banner-moto" class="hidden surface-card p-3.5 sm:p-4 border-[#E879A9]/40 bg-[#E879A9]/[0.05]"></div>
+
+      <!-- Alcancías independientes: Tecnomecánica (Junio) y SOAT (Octubre) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="surface-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-[#E879A9]">1ra semana de Junio 2027</span>
+              <h3 class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">Tecnomecánica NKD 125</h3>
+            </div>
+            <button type="button" onclick="openPiggyModal('tecno')" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#22C55E] font-medium">
+              + Aportar extra
+            </button>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span id="tecno-saved-txt" class="text-[#D1D5DB] tabular-nums">Acumulado: $0 (0%)</span>
+            <span id="tecno-goal-txt" class="text-[#9CA3AF] tabular-nums">Meta: $265.000</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#1A1D1B] overflow-hidden">
+            <div id="tecno-bar" class="h-full bg-[#22C55E] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="tecno-breakdown" class="text-[11px] text-[#22C55E]/90 tabular-nums">Cuota Cascada Nivel 2: $0 · Aportes extra: $0</p>
+          <p id="tecno-countdown" class="text-[11px] text-[#9CA3AF]">Calculando días restantes...</p>
+        </div>
+
+        <div class="surface-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-[#22C55E]">1ra semana de Octubre 2027</span>
+              <h3 class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">SOAT NKD 125 (2021)</h3>
+            </div>
+            <button type="button" onclick="openPiggyModal('soat')" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#22C55E] font-medium">
+              + Aportar extra
+            </button>
+          </div>
+          <div class="flex justify-between text-xs">
+            <span id="soat-saved-txt" class="text-[#D1D5DB] tabular-nums">Acumulado: $0 (0%)</span>
+            <span id="soat-goal-txt" class="text-[#9CA3AF] tabular-nums">Meta: $370.000</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[#1A1D1B] overflow-hidden">
+            <div id="soat-bar" class="h-full bg-[#22C55E] rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="soat-breakdown" class="text-[11px] text-[#22C55E]/90 tabular-nums">Cuota Cascada Nivel 2: $0 · Aportes extra: $0</p>
+          <p id="soat-countdown" class="text-[11px] text-[#9CA3AF]">Calculando días restantes...</p>
+        </div>
+      </div>
+
+      <!-- Control de kilometraje y cambio de aceite NKD 125 -->
+      <div class="surface-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-[#9CA3AF]">Cuidado del motor</span>
+            <h3 class="font-display text-base sm:text-lg font-semibold text-[#F3F4F6]">Odómetro &amp; Cambio de Aceite</h3>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openOdometerModal()" class="px-3 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/50 text-xs text-[#F3F4F6]">
+              Actualizar Km
+            </button>
+            <button type="button" onclick="markOilChanged()" class="px-3 py-1.5 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/40 text-xs text-[#22C55E] font-semibold hover:bg-[#22C55E]/25">
+              Hice cambio de aceite
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-xs">
+          <div class="surface-soft p-3">
+            <span class="text-[#9CA3AF] block">Km actual</span>
+            <strong id="odo-current" class="text-sm sm:text-base text-[#F3F4F6] tabular-nums">24.500 km</strong>
+          </div>
+          <div class="surface-soft p-3">
+            <span class="text-[#9CA3AF] block">Recorrido desde aceite</span>
+            <strong id="odo-since" class="text-sm sm:text-base text-[#22C55E] tabular-nums">1.500 km</strong>
+          </div>
+          <div class="surface-soft p-3">
+            <span class="text-[#9CA3AF] block">Estado</span>
+            <strong id="odo-status" class="text-sm sm:text-base text-[#D1D5DB] tabular-nums">Faltan 500 km</strong>
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full bg-[#1A1D1B] overflow-hidden">
+          <div id="odo-bar" class="h-full bg-[#22C55E] rounded-full transition-all duration-500" style="width: 75%"></div>
+        </div>
+      </div>
+
+      <!-- Reparaciones Pre-CDA + Historial de Taller -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 surface-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-semibold text-[#F3F4F6]">Checklist mecánico / Pre-CDA</h3>
+              <p class="text-xs text-[#9CA3AF]">Pendientes clave antes de junio.</p>
+            </div>
+            <button type="button" onclick="openAddRepairModal()" class="px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#22C55E]">
+              + Pendiente
+            </button>
+          </div>
+          <div id="repairs-list" class="space-y-2"></div>
+        </div>
+
+        <div class="lg:col-span-6 surface-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display text-base font-semibold text-[#F3F4F6]">Bitácora de taller y repuestos</h3>
+              <p id="maint-total-sub" class="text-xs text-[#9CA3AF]">Total invertido: $0</p>
+            </div>
+            <button type="button" onclick="openMaintLogModal()" class="px-2.5 py-1.5 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/40 text-xs text-[#22C55E] font-medium">
+              + Gasto taller
+            </button>
+          </div>
+          <div id="maint-logs-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       MODAL UNIVERSAL REUTILIZABLE
+       ============================================================ -->
+  <div id="app-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeModal()">
+    <div id="app-modal-panel" class="surface-card w-full max-w-md max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#232725] shrink-0">
+        <h3 id="modal-title" class="font-display text-base font-semibold text-[#F3F4F6]">Título</h3>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg bg-[#1A1D1B] text-[#9CA3AF] hover:text-[#F3F4F6] flex items-center justify-center text-lg">×</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none max-w-xs"></div>
+
+  <script>
+    /* =====================================================================
+       1. CONSTANTES Y UTILIDADES BASE
+       ===================================================================== */
+    const STORAGE_KEY = 'finanzas2027_nkd_state_v2';
+    const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const SHORT_MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    const INTRO_QUOTES = [
+      'Cada jornada en la NKD 125 te acerca un poco más a un 2027 sin presión. Hoy cuenta.',
+      'No necesitas resolver todo el año hoy; solo dar un paso firme en el nivel que te toca.',
+      'Tu disciplina con el estudio y el trabajo está construyendo tranquilidad real para tu futuro.',
+      'Respirar profundo, ver tus números claros y avanzar a tu ritmo también es ganar.',
+      'Cada peso que organizas hoy es un momento de paz que le regalas a tu yo del próximo mes.',
+      'Paso a paso: primero aseguras tu mes, luego cuidas tu moto y después disfrutas sin culpa.',
+      'El esfuerzo silencioso de hoy se convierte en la libertad que vas a celebrar este año.',
+      'Vas por buen camino, Jeisson. La constancia siempre vence al afán.',
+      'Mirar tus cuentas con calma es una señal de madurez y control. Vamos a ver cómo avanzas.',
+      'Un buen día suma, un día suave también sostiene. Lo importante es seguir en movimiento.'
+    ];
+
+    function fmtCOP(n) {
+      const val = Math.round(Number(n) || 0);
+      const sign = val < 0 ? '-' : '';
+      return sign + '$' + Math.abs(val).toLocaleString('es-CO');
+    }
+
+    function fmtNum(n) {
+      return Math.round(Number(n) || 0).toLocaleString('es-CO');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function makeDateKey(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return { year: y, month: m - 1, day: d };
+    }
+
+    function getRealTodayInfo() {
+      const now = new Date();
+      let y = now.getFullYear();
+      let m = now.getMonth();
+      let d = now.getDate();
+      // Rango soportado: Diciembre 2026 a Diciembre 2027
+      if (y < 2026 || (y === 2026 && m < 11)) {
+        y = 2026; m = 11; d = 23;
+      } else if (y > 2027) {
+        y = 2027; m = 11; d = 31;
+      }
+      return { year: y, month: m, day: d, key: makeDateKey(y, m, d) };
+    }
+
+    const REAL_TODAY = getRealTodayInfo();
+    const REAL_TODAY_KEY = REAL_TODAY.key;
+
+    /* =====================================================================
+       2. MOTOR DE SONIDO ATMOSFÉRICO (WEB AUDIO API — ESTILO SKY)
+       ===================================================================== */
+    const SkyAudio = (() => {
+      let ctx = null;
+      let master = null;
+      let convolver = null;
+      let echoIn = null;
+
+      function buildImpulse(audioCtx, duration = 3.6, decay = 2.1) {
+        const len = Math.floor(audioCtx.sampleRate * duration);
+        const buf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+          }
+        }
+        return buf;
+      }
+
+      function ensure() {
+        if (state && state.soundEnabled === false) return null;
+        try {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+            master = ctx.createGain();
+            master.gain.value = 0.72;
+            master.connect(ctx.destination);
+
+            convolver = ctx.createConvolver();
+            convolver.buffer = buildImpulse(ctx, 3.6, 2.2);
+            const wet = ctx.createGain();
+            wet.gain.value = 0.55;
+            convolver.connect(wet);
+            wet.connect(master);
+
+            echoIn = ctx.createGain();
+            echoIn.gain.value = 0.45;
+            const delay = ctx.createDelay(1.2);
+            delay.delayTime.value = 0.36;
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = 1800;
+            const fb = ctx.createGain();
+            fb.gain.value = 0.36;
+
+            echoIn.connect(delay);
+            delay.connect(lp);
+            lp.connect(fb);
+            fb.connect(delay);
+            lp.connect(convolver);
+            lp.connect(master);
+          }
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          return ctx;
+        } catch {
+          return null;
+        }
+      }
+
+      function tone(freq, dur = 0.45, gainVal = 0.06, type = 'sine', delaySec = 0, useEcho = false) {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime + delaySec;
+        const osc = c.createOscillator();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        const env = c.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(gainVal, now + 0.025);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        osc.connect(env);
+        env.connect(master);
+        env.connect(convolver);
+        if (useEcho) env.connect(echoIn);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.05);
+      }
+
+      function playSoftWisp() {
+        tone(523.25, 0.22, 0.032, 'sine', 0, false);
+      }
+
+      function playPortalOpen() {
+        tone(392.00, 0.35, 0.035, 'sine', 0, true);
+        tone(587.33, 0.42, 0.032, 'triangle', 0.07, true);
+      }
+
+      function playPortalClose() {
+        tone(440.00, 0.28, 0.03, 'sine', 0, false);
+        tone(329.63, 0.32, 0.026, 'sine', 0.06, false);
+      }
+
+      function playCelestialBloom() {
+        [369.99, 440.00, 554.37, 739.99].forEach((f, i) => {
+          tone(f, 0.9, 0.036, i % 2 === 0 ? 'sine' : 'triangle', i * 0.07, true);
+        });
+      }
+
+      function playDropChime() {
+        tone(659.25, 0.35, 0.035, 'sine', 0, true);
+        tone(880.00, 0.45, 0.028, 'sine', 0.06, true);
+      }
+
+      // Melodía de bienvenida misteriosa y mágica (Fa#m9 -> Re Maj7#11)
+      function playIntroMelody() {
+        const c = ensure();
+        if (!c || c.state === 'suspended') return false;
+        const now = c.currentTime;
+
+        // Colchón suave misterioso (Fa#2 + Do#3 + Sol#3)
+        const padNotes = [185.00, 277.18, 415.30];
+        padNotes.forEach((f, idx) => {
+          const osc = c.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          const env = c.createGain();
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(0.024 - idx * 0.004, now + 2.2);
+          env.gain.setValueAtTime(0.022 - idx * 0.004, now + 6.4);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 10.0);
+          osc.connect(env);
+          env.connect(convolver);
+          osc.start(now);
+          osc.stop(now + 10.2);
+        });
+
+        // Arpa celeste enigmática (Fa#m9 -> Re Maj7#11)
+        const arp = [
+          { f: 369.99, t: 0.45, d: 2.2, g: 0.036 }, // F#4
+          { f: 440.00, t: 1.25, d: 2.2, g: 0.032 }, // A4
+          { f: 554.37, t: 2.05, d: 2.4, g: 0.035 }, // C#5
+          { f: 830.61, t: 2.85, d: 2.8, g: 0.026 }, // G#5 (misterio)
+          { f: 739.99, t: 3.95, d: 2.6, g: 0.030 }, // F#5
+          { f: 587.33, t: 4.85, d: 2.6, g: 0.032 }, // D5
+          { f: 659.25, t: 5.75, d: 2.8, g: 0.028 }, // E5
+          { f: 830.61, t: 6.75, d: 3.2, g: 0.024 }, // G#5
+          { f: 1108.73, t: 7.75, d: 2.9, g: 0.018 } // C#6 destello final
+        ];
+
+        arp.forEach(n => {
+          tone(n.f, n.d, n.g, 'triangle', n.t, true);
+        });
+        return true;
+      }
+
+      return { ensure, playSoftWisp, playPortalOpen, playPortalClose, playCelestialBloom, playDropChime, playIntroMelody };
+    })();
+
+    /* =====================================================================
+       3. ESTADO, GUARDADO LOCAL Y CONFIGURACIÓN
+       ===================================================================== */
+    function createDefaultState() {
+      return {
+        baseBalance: 340000,
+        soundEnabled: true,
+        fontPreset: 'organica',
+        lastIntroIdx: -1,
+        addiFixedV2: true,
+        config: {
+          moto: { tecno: 45000, soat: 37000, taller: 80000, tecnoGoal: 265000, soatGoal: 370000 },
+          level3: {
+            novia: 150000,
+            ahorro: 150000,
+            tarjeta: 200000,
+            savingGoalName: 'Fondo de emergencia',
+            savingGoalTarget: 1500000
+          },
+          presets: {
+            bueno:  { gross: 100000, gas: 20000, app: 8000 },
+            normal: { gross: 80000,  gas: 20000, app: 7000 },
+            bajo:   { gross: 60000,  gas: 20000, app: 5000 }
+          }
+        },
+        lastUpdate: null,
+        days: {},
+        extraMoves: [],
+        bills: [
+          { id: 'addi', name: 'Addi (cierra en Enero)', amount: 50000, day: 1, startMonth: 0, endMonth: 0, note: 'Última cuota en Enero' },
+          { id: 'internet', name: 'Internet hogar', amount: 70000, day: 3, startMonth: 0, endMonth: 11, note: 'Fijo mensual' },
+          { id: 'heiner', name: 'Heiner (cierra en Mayo)', amount: 60000, day: 10, startMonth: 0, endMonth: 4, note: '5 cuotas restantes' },
+          { id: 'estudio', name: 'Estudio Técnico', amount: 320000, day: 10, startMonth: 1, endMonth: 11, note: 'Arranca en Febrero' },
+          { id: 'tarjeta', name: 'Tarjeta de Crédito (mínimo)', amount: 192500, day: 14, startMonth: 0, endMonth: 11, note: 'Deuda base $3.6M' },
+          { id: 'datos', name: 'Plan de Datos', amount: 28000, day: 23, startMonth: 0, endMonth: 11, note: 'Clave para inDrive' }
+        ],
+        paidBills: {},
+        cardInitialDebt: 3600000,
+        cardPayments: [],
+        piggy: { tecno: 0, soat: 0 },
+        odometer: { currentKm: 24500, lastOilKm: 23000, intervalKm: 2000 },
+        repairs: [
+          { id: 'rep-1', title: 'Rectificar rosca / tapón de aceite', est: 75000, priority: 'Alta', done: false },
+          { id: 'rep-2', title: 'Cambio de retenedor de barras delanteras', est: 90000, priority: 'Pre-CDA', done: false },
+          { id: 'rep-3', title: 'Ajuste de frenos, luces y kit de arrastre', est: 110000, priority: 'Pre-CDA', done: false }
+        ],
+        maintLogs: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const mergedConfig = {
+          moto: { ...def.config.moto, ...((parsed.config && parsed.config.moto) || {}) },
+          level3: { ...def.config.level3, ...((parsed.config && parsed.config.level3) || {}) },
+          presets: {
+            bueno:  { ...def.config.presets.bueno,  ...((parsed.config && parsed.config.presets && parsed.config.presets.bueno) || {}) },
+            normal: { ...def.config.presets.normal, ...((parsed.config && parsed.config.presets && parsed.config.presets.normal) || {}) },
+            bajo:   { ...def.config.presets.bajo,   ...((parsed.config && parsed.config.presets && parsed.config.presets.bajo) || {}) }
+          }
+        };
+        let bills = Array.isArray(parsed.bills) && parsed.bills.length ? parsed.bills : def.bills;
+        if (!parsed.addiFixedV2) {
+          bills = bills.map(b => (b.id === 'addi' && b.endMonth === 1)
+            ? { ...b, name: 'Addi (cierra en Enero)', endMonth: 0, note: 'Última cuota en Enero' }
+            : b
+          );
+        }
+        return {
+          ...def,
+          ...parsed,
+          addiFixedV2: true,
+          config: mergedConfig,
+          lastUpdate: parsed.lastUpdate || null,
+          piggy: { ...def.piggy, ...(parsed.piggy || {}) },
+          odometer: { ...def.odometer, ...(parsed.odometer || {}) },
+          bills,
+          repairs: Array.isArray(parsed.repairs) && parsed.repairs.length ? parsed.repairs : def.repairs,
+          cardPayments: Array.isArray(parsed.cardPayments) ? parsed.cardPayments : [],
+          extraMoves: Array.isArray(parsed.extraMoves) ? parsed.extraMoves : [],
+          maintLogs: Array.isArray(parsed.maintLogs) ? parsed.maintLogs : [],
+          days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+          paidBills: parsed.paidBills && typeof parsed.paidBills === 'object' ? parsed.paidBills : {}
+        };
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let undoStack = [];
+    let currentTab = 'calendar';
+    let calYear = REAL_TODAY.year;
+    let calMonth = REAL_TODAY.month;
+    let selectedDateKey = REAL_TODAY_KEY;
+    let inspectorMode = 'work';
+    let selectedOffReason = 'Estudio';
+    let planMonth = 0;
+    let targetPrepMonth = (REAL_TODAY.year === 2027) ? REAL_TODAY.month : 0;
+    let planChartInstance = null;
+    let cardChartInstance = null;
+    let deferredInstallPrompt = null;
+    let introTimer = null;
+    let introHideTimer = null;
+    let introMelodyStarted = false;
+
+    function getMotoConfig() {
+      const m = (state && state.config && state.config.moto) ? state.config.moto : {};
+      const tecno = Number(m.tecno ?? 45000);
+      const soat = Number(m.soat ?? 37000);
+      const taller = Number(m.taller ?? 80000);
+      const tecnoGoal = Number(m.tecnoGoal ?? 265000);
+      const soatGoal = Number(m.soatGoal ?? 370000);
+      return { tecno, soat, taller, total: tecno + soat + taller, tecnoGoal, soatGoal };
+    }
+
+    function getLevel3Config() {
+      const l3 = (state && state.config && state.config.level3) ? state.config.level3 : {};
+      const novia = Number(l3.novia ?? 150000);
+      const ahorro = Number(l3.ahorro ?? 150000);
+      const tarjeta = Number(l3.tarjeta ?? 200000);
+      return {
+        novia,
+        ahorro,
+        tarjeta,
+        total: novia + ahorro + tarjeta,
+        savingGoalName: (l3.savingGoalName || 'Fondo de emergencia').trim(),
+        savingGoalTarget: Math.max(10000, Number(l3.savingGoalTarget ?? 1500000))
+      };
+    }
+
+    function getPresetsConfig() {
+      const p = (state && state.config && state.config.presets) ? state.config.presets : {};
+      return {
+        bueno:  { gross: 100000, gas: 20000, app: 8000, ...(p.bueno || {}) },
+        normal: { gross: 80000,  gas: 20000, app: 7000, ...(p.normal || {}) },
+        bajo:   { gross: 60000,  gas: 20000, app: 5000, ...(p.bajo || {}) }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 25) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('btn-undo');
+      if (btn) btn.disabled = undoStack.length === 0;
+    }
+
+    function undoLastAction() {
+      if (undoStack.length === 0) return;
+      try {
+        state = JSON.parse(undoStack.pop());
+        saveState();
+        updateUndoButton();
+        SkyAudio.playPortalClose();
+        renderAll();
+        showToast('Último cambio deshecho');
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-2.5 rounded-xl bg-[#131514] border border-[#22C55E]/40 text-xs text-[#F3F4F6] shadow-2xl pointer-events-auto';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.35s'; }, 2800);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openModal(title, html, size = 'md') {
+      const panel = document.getElementById('app-modal-panel');
+      if (panel) {
+        panel.classList.remove('max-w-md', 'max-w-2xl');
+        panel.classList.add(size === 'lg' ? 'max-w-2xl' : 'max-w-md');
+      }
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('app-modal').classList.remove('hidden');
+      SkyAudio.playPortalOpen();
+    }
+
+    function closeModal() {
+      document.getElementById('app-modal').classList.add('hidden');
+      SkyAudio.playPortalClose();
+    }
+
+    /* =====================================================================
+       4. INTRO AUTOMÁTICA + SONIDO + TIPOGRAFÍA
+       ===================================================================== */
+    function pickRandomIntroQuote() {
+      let idx = Math.floor(Math.random() * INTRO_QUOTES.length);
+      if (idx === state.lastIntroIdx && INTRO_QUOTES.length > 1) {
+        idx = (idx + 1) % INTRO_QUOTES.length;
+      }
+      state.lastIntroIdx = idx;
+      saveState();
+      return INTRO_QUOTES[idx];
+    }
+
+    function startIntro() {
+      const overlay = document.getElementById('intro-overlay');
+      const quoteEl = document.getElementById('intro-quote');
+      const barEl = document.getElementById('intro-progress-bar');
+      const hintEl = document.getElementById('intro-audio-hint');
+      if (!overlay) return;
+
+      clearTimeout(introTimer);
+      clearTimeout(introHideTimer);
+      introMelodyStarted = false;
+
+      quoteEl.textContent = `"${pickRandomIntroQuote()}"`;
+      overlay.classList.remove('intro-hidden', 'intro-closing');
+
+      // Reiniciar barra de progreso
+      barEl.classList.remove('intro-progress-run');
+      void barEl.offsetWidth;
+      barEl.classList.add('intro-progress-run');
+
+      // Intentar reproducir melodía automáticamente
+      const started = SkyAudio.playIntroMelody();
+      introMelodyStarted = !!started;
+      if (hintEl) {
+        hintEl.textContent = started
+          ? 'Escuchando atmósfera de bienvenida...'
+          : 'Toca la pantalla si tu navegador pausó la melodía';
+      }
+
+      // 8.5s de lectura pausada + 1.8s de desvanecimiento suave
+      introTimer = setTimeout(() => {
+        overlay.classList.add('intro-closing');
+        introHideTimer = setTimeout(() => {
+          overlay.classList.add('intro-hidden');
+        }, 1850);
+      }, 8500);
+    }
+
+    function wakeIntroAudio() {
+      if (introMelodyStarted) return;
+      const started = SkyAudio.playIntroMelody();
+      if (started) {
+        introMelodyStarted = true;
+        const hintEl = document.getElementById('intro-audio-hint');
+        if (hintEl) hintEl.textContent = 'Atmósfera activada';
+      }
+    }
+
+    function replayIntro() {
+      startIntro();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      updateSoundButton();
+      if (state.soundEnabled) SkyAudio.playDropChime();
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (!btn) return;
+      btn.textContent = state.soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+      btn.className = state.soundEnabled
+        ? 'px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] hover:border-[#22C55E]/40 text-xs text-[#22C55E] transition-colors'
+        : 'px-2.5 py-1.5 rounded-lg bg-[#1A1D1B] border border-[#232725] text-xs text-[#6B7280] transition-colors';
+    }
+
+    function applyFontPreset(preset) {
+      state.fontPreset = preset;
+      document.body.setAttribute('data-font', preset);
+      saveState();
+    }
+
+    function openFontModal() {
+      const opts = [
+        { id: 'organica',  name: 'Orgánica (Actual)', desc: 'Bricolage Grotesque + Plus Jakarta Sans' },
+        { id: 'moderna',   name: 'Moderna',           desc: 'Space Grotesk + Inter' },
+        { id: 'editorial', name: 'Editorial',         desc: 'Instrument Serif + Plus Jakarta Sans' },
+        { id: 'tecnica',   name: 'Técnica',           desc: 'JetBrains Mono + Inter' }
+      ];
+      const html = `
+        <div class="space-y-2">
+          ${opts.map(o => `
+            <button type="button" onclick="applyFontPreset('${o.id}'); closeModal(); showToast('Tipografía: ${o.name}');"
+              class="w-full p-3 rounded-xl border text-left transition-all ${state.fontPreset === o.id ? 'bg-[#22C55E]/15 border-[#22C55E]/50' : 'bg-[#1A1D1B] border-[#232725] hover:border-[#22C55E]/35'}">
+              <span class="block text-sm font-semibold text-[#F3F4F6]">${o.name}</span>
+              <span class="block text-[11px] text-[#9CA3AF]">${o.desc}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      openModal('Selector de Tipografía', html);
+    }
+
+    /* =====================================================================
+       5. MOTOR FINANCIERO: CASCADA EN 3 NIVELES + PUNTICO ROSADO
+       ===================================================================== */
+    function getBillsForMonth(monthIdx) {
+      return (state.bills || [])
+        .filter(b => monthIdx >= (b.startMonth ?? 0) && monthIdx <= (b.endMonth ?? 11))
+        .sort((a, b) => a.day - b.day);
+    }
+
+    function getDaysUntilDate(year, monthIdx, day) {
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const target = new Date(year, monthIdx, day);
+      return Math.ceil((target - todayMid) / 86400000);
+    }
+
+    function computeFinancialTotals() {
+      let totalWorkNet = 0;
+      Object.values(state.days || {}).forEach(d => {
+        if (d && d.type === 'work') {
+          totalWorkNet += Math.max(0, (d.gross || 0) - (d.gas || 0) - (d.app || 0));
+        }
+      });
+
+      let extraIn = 0;
+      let extraOut = 0;
+      (state.extraMoves || []).forEach(m => {
+        if (m.kind === 'in') extraIn += Number(m.amount) || 0;
+        else extraOut += Number(m.amount) || 0;
+      });
+
+      const cardPaid = (state.cardPayments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      const maintPaid = (state.maintLogs || []).reduce((s, m) => s + (Number(m.cost) || 0), 0);
+
+      let billsPaid = 0;
+      Object.entries(state.paidBills || {}).forEach(([k, isPaid]) => {
+        if (!isPaid) return;
+        const parts = k.split(':');
+        const billId = parts.slice(1).join(':');
+        const bill = (state.bills || []).find(b => b.id === billId);
+        if (bill) billsPaid += Number(bill.amount) || 0;
+      });
+
+      const totalBalance = (Number(state.baseBalance) || 0) + totalWorkNet + extraIn - extraOut - cardPaid - maintPaid - billsPaid;
+      const cascade = computeCascadeForMonth(targetPrepMonth, totalBalance);
+
+      return {
+        totalWorkNet,
+        extraIn,
+        extraOut,
+        cardPaid,
+        maintPaid,
+        billsPaid,
+        totalBalance,
+        cascade,
+        tecnoAuto: cascade.n2Tecno,
+        soatAuto: cascade.n2Soat,
+        tallerAuto: cascade.n2Taller
+      };
+    }
+
+    function computeCascadeForMonth(monthIdx, availableCash) {
+      const bills = getBillsForMonth(monthIdx);
+      const motoCfg = getMotoConfig();
+      const l3Cfg = getLevel3Config();
+      let pool = Math.max(0, availableCash);
+
+      let n1TotalMonth = 0;
+      let n1PaidAmount = 0;
+      let n1UnpaidTotal = 0;
+      let n1CoveredFromCash = 0;
+
+      const covered = [];
+      const pending = [];
+
+      bills.forEach(b => {
+        n1TotalMonth += b.amount;
+        const isPaid = !!state.paidBills[`${monthIdx}:${b.id}`];
+        const daysLeft = getDaysUntilDate(2027, monthIdx, b.day);
+
+        if (isPaid) {
+          n1PaidAmount += b.amount;
+          covered.push({ ...b, status: 'paid', daysLeft });
+        } else {
+          n1UnpaidTotal += b.amount;
+          if (pool >= b.amount) {
+            pool -= b.amount;
+            n1CoveredFromCash += b.amount;
+            covered.push({ ...b, status: 'covered', daysLeft });
+          } else {
+            const partial = pool;
+            const missing = b.amount - pool;
+            n1CoveredFromCash += partial;
+            pool = 0;
+            pending.push({ ...b, missing, partial, daysLeft });
+          }
+        }
+      });
+
+      const n1CoveredTotal = n1PaidAmount + n1CoveredFromCash;
+      const n1Missing = Math.max(0, n1TotalMonth - n1CoveredTotal);
+      const n1Pct = n1TotalMonth > 0 ? Math.min(100, Math.round((n1CoveredTotal / n1TotalMonth) * 100)) : 100;
+
+      // Nivel 2: Cuota mensual Moto NKD 125
+      let poolN2 = pool;
+      const n2Tecno = Math.min(motoCfg.tecno, poolN2);
+      poolN2 -= n2Tecno;
+      const n2Soat = Math.min(motoCfg.soat, poolN2);
+      poolN2 -= n2Soat;
+      const n2Taller = Math.min(motoCfg.taller, poolN2);
+      poolN2 -= n2Taller;
+
+      const n2Filled = n2Tecno + n2Soat + n2Taller;
+      const n2Missing = Math.max(0, motoCfg.total - n2Filled);
+      const n2Pct = motoCfg.total > 0 ? Math.min(100, Math.round((n2Filled / motoCfg.total) * 100)) : 100;
+
+      // Nivel 3: Metas simultáneas (Salidas/Novia, Ahorro personal, Abono extra Tarjeta)
+      const piggyLocked = (state.piggy.tecno || 0) + (state.piggy.soat || 0);
+      const n3Available = Math.max(0, poolN2 - piggyLocked);
+      const n3TargetTotal = l3Cfg.total;
+      const n3Ratio = n3TargetTotal > 0 ? Math.min(1, n3Available / n3TargetTotal) : 0;
+      const n3Capped = Math.min(n3Available, n3TargetTotal);
+      const n3Novia = Math.round(l3Cfg.novia * n3Ratio);
+      const n3Ahorro = Math.round(l3Cfg.ahorro * n3Ratio);
+      const n3Tarjeta = Math.max(0, Math.min(l3Cfg.tarjeta, n3Capped - n3Novia - n3Ahorro));
+      const n3Surplus = Math.max(0, n3Available - n3TargetTotal);
+      const n3Pct = n3TargetTotal > 0 ? Math.min(100, Math.round((n3Capped / n3TargetTotal) * 100)) : 100;
+
+      const nextMonthIdx = monthIdx < 11 ? monthIdx + 1 : null;
+      const nextMonthTotal = nextMonthIdx !== null
+        ? getBillsForMonth(nextMonthIdx).reduce((s, b) => s + b.amount, 0)
+        : 0;
+
+      return {
+        monthIdx,
+        monthName: MONTHS[monthIdx],
+        bills,
+        covered,
+        pending,
+        n1TotalMonth,
+        n1CoveredTotal,
+        n1PaidAmount,
+        n1UnpaidTotal,
+        n1Missing,
+        n1Pct,
+        n2Target: motoCfg.total,
+        n2Filled,
+        n2Missing,
+        n2Pct,
+        n2Tecno,
+        n2Soat,
+        n2Taller,
+        n2Targets: motoCfg,
+        n3Available,
+        n3TargetTotal,
+        n3Pct,
+        n3Novia,
+        n3Ahorro,
+        n3Tarjeta,
+        n3Surplus,
+        n3Targets: l3Cfg,
+        nextMonthIdx,
+        nextMonthName: nextMonthIdx !== null ? MONTHS[nextMonthIdx] : null,
+        nextMonthTotal
+      };
+    }
+
+    function recordImpactUpdate(label, deltaNet, beforeCascade, afterCascade) {
+      state.lastUpdate = {
+        ts: Date.now(),
+        label,
+        deltaNet,
+        monthName: afterCascade.monthName,
+        toN1: Math.max(0, afterCascade.n1CoveredTotal - beforeCascade.n1CoveredTotal),
+        toN2: Math.max(0, afterCascade.n2Filled - beforeCascade.n2Filled),
+        toN3: Math.max(0, afterCascade.n3Available - beforeCascade.n3Available),
+        n1Missing: afterCascade.n1Missing,
+        n2Missing: afterCascade.n2Missing,
+        n3Novia: afterCascade.n3Novia,
+        n3Ahorro: afterCascade.n3Ahorro,
+        n3Tarjeta: afterCascade.n3Tarjeta,
+        coveredCount: afterCascade.covered.length,
+        totalBills: afterCascade.bills.length,
+        unseen: { plan: true, card: true, moto: true }
+      };
+      saveState();
+      renderPinkDots();
+    }
+
+    function renderPinkDots() {
+      const unseen = (state.lastUpdate && state.lastUpdate.unseen) || {};
+      ['plan', 'card', 'moto'].forEach(tab => {
+        const dot = document.getElementById(`dot-${tab}`);
+        if (dot) dot.classList.toggle('hidden', !unseen[tab]);
+      });
+    }
+
+    function renderUpdateBannerForTab(tab) {
+      const box = document.getElementById(`update-banner-${tab}`);
+      if (!box) return;
+      const u = state.lastUpdate;
+      if (!u) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      let msg = '';
+      if (tab === 'plan') {
+        msg = `Con <strong>${escapeHtml(u.label)}</strong> (${u.deltaNet >= 0 ? '+' : ''}${fmtCOP(u.deltaNet)}) ya tienes cubiertas <strong>${u.coveredCount}/${u.totalBills}</strong> obligaciones de ${u.monthName}. ` +
+          (u.n1Missing > 0
+            ? `Te faltan <strong class="text-[#E879A9]">${fmtCOP(u.n1Missing)}</strong> para cerrar Nivel 1.`
+            : `<strong class="text-[#22C55E]">¡Nivel 1 de ${u.monthName} completado!</strong>`);
+      } else if (tab === 'card') {
+        msg = `Tu última actualización (${escapeHtml(u.label)}) dejó <strong class="text-[#22C55E]">${fmtCOP(u.n3Tarjeta)}</strong> disponibles en tu meta de abono extra a capital (Nivel 3). ` +
+          (u.toN3 > 0 ? `Este movimiento sumó +${fmtCOP(u.toN3)} al Nivel 3.` : `Cuando cierres Nivel 1 y 2 empezará a llenarse tu abono extra.`);
+      } else if (tab === 'moto') {
+        msg = `Con <strong>${escapeHtml(u.label)}</strong> ${u.toN2 > 0 ? `sumaste <strong class="text-[#22C55E]">+${fmtCOP(u.toN2)}</strong> a la cuota mensual de tu NKD 125.` : 'se actualizó tu Cascada.'} ` +
+          (u.n2Missing > 0
+            ? `Te faltan <strong class="text-[#E879A9]">${fmtCOP(u.n2Missing)}</strong> para completar la cuota del mes (Tecno, SOAT y Taller).`
+            : `<strong class="text-[#22C55E]">¡Cuota mensual de tu NKD 125 cubierta al 100%!</strong>`);
+      }
+
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 text-xs text-[#E5E7EB] leading-relaxed">
+            <span class="pink-dot mt-1 shrink-0"></span>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-[#E879A9] font-semibold block mb-0.5">Actualización reciente desde Día a Día</span>
+              <p>${msg}</p>
+            </div>
+          </div>
+          <button type="button" onclick="dismissUpdateBanner('${tab}')" class="text-xs text-[#9CA3AF] hover:text-[#F3F4F6] px-1.5">×</button>
+        </div>
+      `;
+      box.classList.remove('hidden');
+    }
+
+    function dismissUpdateBanner(tab) {
+      const box = document.getElementById(`update-banner-${tab}`);
+      if (box) box.classList.add('hidden');
+      SkyAudio.playSoftWisp();
+    }
+
+    /* =====================================================================
+       6. RENDERIZADO DE KPIs, CASCADA, CALENDARIO Y RUTA CRONOLÓGICA
+       ===================================================================== */
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      const activeView = document.getElementById(`view-${tab}`);
+      if (activeView) activeView.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/35'
+          : 'tab-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2 text-[#9CA3AF] hover:text-[#F3F4F6] border border-transparent';
+      });
+
+      // Al visitar una pestaña con puntico rosado, mostramos su banner y limpiamos el punto
+      if (tab !== 'calendar' && state.lastUpdate && state.lastUpdate.unseen && state.lastUpdate.unseen[tab]) {
+        renderUpdateBannerForTab(tab);
+        state.lastUpdate.unseen[tab] = false;
+        saveState();
+        renderPinkDots();
+      } else if (tab !== 'calendar' && state.lastUpdate) {
+        renderUpdateBannerForTab(tab);
+      }
+
+      SkyAudio.playSoftWisp();
+
+      if (tab === 'plan') renderPlan();
+      if (tab === 'card') renderCard();
+      if (tab === 'moto') renderMoto();
+    }
+
+    function renderKPIs() {
+      const totals = computeFinancialTotals();
+      const cas = totals.cascade;
+
+      document.getElementById('kpi-total').textContent = fmtCOP(totals.totalBalance);
+      document.getElementById('kpi-total-sub').textContent = `Base inicial: ${fmtCOP(state.baseBalance)}`;
+
+      document.getElementById('kpi-free').textContent = fmtCOP(cas.n3Available);
+      document.getElementById('kpi-free-sub').textContent = cas.n3Available > 0
+        ? `Nivel 3 activo (${cas.n3Pct}% de tus metas)`
+        : 'Completa Nivel 1 y 2 para liberar';
+
+      const heavyBills = cas.bills.filter(b => b.day >= 10 && b.day <= 14);
+      const heavySum = heavyBills.reduce((s, b) => s + b.amount, 0);
+      const heavyNames = heavyBills.map(b => b.name.split(' (')[0]).join(' + ');
+      document.getElementById('kpi-heavy-block').textContent = fmtCOP(heavySum);
+      document.getElementById('kpi-heavy-sub').textContent = heavyNames
+        ? `${heavyNames} (${SHORT_MONTHS[cas.monthIdx]})`
+        : `Sin pagos 10-14 en ${SHORT_MONTHS[cas.monthIdx]}`;
+
+      const nextUnpaid = cas.bills.find(b => !state.paidBills[`${cas.monthIdx}:${b.id}`]);
+      if (nextUnpaid) {
+        document.getElementById('kpi-next-bill').textContent = fmtCOP(nextUnpaid.amount);
+        document.getElementById('kpi-next-bill-sub').textContent = `${nextUnpaid.name.split(' (')[0]} · ${nextUnpaid.day} ${SHORT_MONTHS[cas.monthIdx]}`;
+      } else {
+        document.getElementById('kpi-next-bill').textContent = '$0';
+        document.getElementById('kpi-next-bill-sub').textContent = `Todo pagado en ${cas.monthName} ✓`;
+      }
+    }
+
+    function onChangeCascadeTargetMonth(val) {
+      targetPrepMonth = Math.max(0, Math.min(11, Number(val) || 0));
+      SkyAudio.playSoftWisp();
+      renderKPIs();
+      renderDebtCoverageCard();
+      renderTimelineAndExtras();
+      updateLiveEnvelopesPreview();
+      if (currentTab === 'moto') renderMoto();
+      if (currentTab === 'plan') renderPlan();
+    }
+
+    function renderDebtCoverageCard() {
+      const totals = computeFinancialTotals();
+      const cas = totals.cascade;
+      const presets = getPresetsConfig();
+      const goodNet = Math.max(10000, presets.bueno.gross - presets.bueno.gas - presets.bueno.app);
+      const normNet = Math.max(10000, presets.normal.gross - presets.normal.gas - presets.normal.app);
+
+      const selEl = document.getElementById('cascade-target-month');
+      if (selEl) {
+        selEl.innerHTML = MONTHS.map((m, i) =>
+          `<option value="${i}" ${i === targetPrepMonth ? 'selected' : ''}>Preparando ${m} 2027</option>`
+        ).join('');
+      }
+
+      document.getElementById('coverage-heading').textContent = `Cascada · Preparando ${cas.monthName} 2027`;
+
+      const badgeEl = document.getElementById('coverage-badge');
+      const n1Done = cas.n1Missing === 0;
+      const n2Done = n1Done && cas.n2Missing === 0;
+
+      if (n2Done) {
+        badgeEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#22C55E]/20 text-[#22C55E] font-semibold';
+        badgeEl.textContent = 'Mes y Moto cubiertos ✓';
+      } else if (n1Done) {
+        badgeEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#22C55E]/15 text-[#86EFAC] font-medium';
+        badgeEl.textContent = `${cas.monthName} asegurado ✓`;
+      } else {
+        badgeEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#E879A9]/15 text-[#E879A9] font-medium tabular-nums';
+        badgeEl.textContent = `Faltan ${fmtCOP(cas.n1Missing)}`;
+      }
+
+      const noviaPct = cas.n3Targets.novia > 0 ? Math.min(100, Math.round((cas.n3Novia / cas.n3Targets.novia) * 100)) : 100;
+      const ahorroPct = cas.n3Targets.ahorro > 0 ? Math.min(100, Math.round((cas.n3Ahorro / cas.n3Targets.ahorro) * 100)) : 100;
+      const tarjPct = cas.n3Targets.tarjeta > 0 ? Math.min(100, Math.round((cas.n3Tarjeta / cas.n3Targets.tarjeta) * 100)) : 100;
+
+      document.getElementById('cascade-levels-grid').innerHTML = `
+        <!-- NIVEL 1 -->
+        <div class="surface-soft p-3.5 space-y-2.5 ${n1Done ? 'border-[#22C55E]/40 bg-[#22C55E]/[0.05]' : ''}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-semibold ${n1Done ? 'text-[#22C55E]' : 'text-[#E879A9]'}">Nivel 1 · Deudas ${cas.monthName}</span>
+            <strong class="text-xs tabular-nums ${n1Done ? 'text-[#22C55E]' : 'text-[#F3F4F6]'}">${cas.n1Pct}%</strong>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#0E100F] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-500 ${n1Done ? 'bg-[#22C55E]' : 'bg-[#E879A9]'}" style="width:${cas.n1Pct}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] tabular-nums">
+            <span class="text-[#D1D5DB]">Cubierto: ${fmtCOP(cas.n1CoveredTotal)}</span>
+            <span class="text-[#9CA3AF]">Meta: ${fmtCOP(cas.n1TotalMonth)}</span>
+          </div>
+          <p class="text-[11px] ${n1Done ? 'text-[#22C55E]' : 'text-[#9CA3AF]'}">
+            ${n1Done ? `¡Listo! Todas las obligaciones de ${cas.monthName} están cubiertas.` : `Faltan ${fmtCOP(cas.n1Missing)} para cerrar este nivel.`}
+          </p>
+        </div>
+
+        <!-- NIVEL 2 -->
+        <div class="surface-soft p-3.5 space-y-2.5 ${n2Done ? 'border-[#22C55E]/40 bg-[#22C55E]/[0.05]' : (!n1Done ? 'opacity-70' : '')}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-[#6EE7B7]">Nivel 2 · Cuota Moto NKD</span>
+            <strong class="text-xs tabular-nums text-[#F3F4F6]">${cas.n2Pct}%</strong>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#0E100F] overflow-hidden">
+            <div class="h-full bg-[#6EE7B7] rounded-full transition-all duration-500" style="width:${cas.n2Pct}%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-[10px] tabular-nums pt-0.5">
+            <div class="bg-[#0E100F] rounded-lg px-2 py-1">
+              <span class="text-[#9CA3AF] block">Tecno</span>
+              <strong class="text-[#D1D5DB]">${fmtCOP(cas.n2Tecno)}</strong>
+            </div>
+            <div class="bg-[#0E100F] rounded-lg px-2 py-1">
+              <span class="text-[#9CA3AF] block">SOAT</span>
+              <strong class="text-[#D1D5DB]">${fmtCOP(cas.n2Soat)}</strong>
+            </div>
+            <div class="bg-[#0E100F] rounded-lg px-2 py-1">
+              <span class="text-[#9CA3AF] block">Taller</span>
+              <strong class="text-[#D1D5DB]">${fmtCOP(cas.n2Taller)}</strong>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#9CA3AF]">
+            ${!n1Done ? 'Se desbloquea al completar Nivel 1.' : (n2Done ? '¡Cuota mensual NKD 125 cubierta!' : `Faltan ${fmtCOP(cas.n2Missing)} de ${fmtCOP(cas.n2Target)}.`)}
+          </p>
+        </div>
+
+        <!-- NIVEL 3 (3 METAS SIMULTÁNEAS) -->
+        <div class="surface-soft p-3.5 space-y-2 ${!n2Done ? 'opacity-70' : 'border-[#22C55E]/35'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-[#F3F4F6]">Nivel 3 · Vida &amp; Metas</span>
+            <strong class="text-xs tabular-nums text-[#22C55E]">${fmtCOP(cas.n3Available)}</strong>
+          </div>
+
+          <div class="space-y-1.5 text-[11px]">
+            <div>
+              <div class="flex justify-between tabular-nums">
+                <span class="text-[#D1D5DB]">Salidas / Novia</span>
+                <span class="text-[#9CA3AF]">${fmtCOP(cas.n3Novia)} / ${fmtCOP(cas.n3Targets.novia)}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#0E100F] overflow-hidden mt-0.5">
+                <div class="h-full bg-[#E879A9] rounded-full" style="width:${noviaPct}%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between tabular-nums">
+                <span class="text-[#D1D5DB] truncate max-w-[140px]">${escapeHtml(cas.n3Targets.savingGoalName)}</span>
+                <span class="text-[#9CA3AF]">${fmtCOP(cas.n3Ahorro)} / ${fmtCOP(cas.n3Targets.ahorro)}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#0E100F] overflow-hidden mt-0.5">
+                <div class="h-full bg-[#22C55E] rounded-full" style="width:${ahorroPct}%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between tabular-nums">
+                <span class="text-[#D1D5DB]">Abono extra Tarjeta</span>
+                <span class="text-[#9CA3AF]">${fmtCOP(cas.n3Tarjeta)} / ${fmtCOP(cas.n3Targets.tarjeta)}</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#0E100F] overflow-hidden mt-0.5">
+                <div class="h-full bg-[#86EFAC] rounded-full" style="width:${tarjPct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          ${cas.n3Surplus > 0
+            ? `<p class="text-[10px] text-[#22C55E] pt-0.5">Excedente para adelantar ${cas.nextMonthName || 'ahorro'}: <strong>+${fmtCOP(cas.n3Surplus)}</strong></p>`
+            : `<p class="text-[10px] text-[#9CA3AF] pt-0.5">${n2Done ? 'Reparto simultáneo activo sin tocar tus deudas.' : 'Se activa al cerrar Nivel 1 y Nivel 2.'}</p>`
+          }
+        </div>
+      `;
+
+      // Traducción a jornadas
+      const hintEl = document.getElementById('coverage-days-hint');
+      if (!n1Done) {
+        const dGood = Math.ceil(cas.n1Missing / goodNet);
+        const dNorm = Math.ceil(cas.n1Missing / normNet);
+        hintEl.innerHTML = `Meta Nivel 1: te faltan <strong class="text-[#E879A9]">${fmtCOP(cas.n1Missing)}</strong> · equivale a <strong class="text-[#F3F4F6]">${dGood} día(s) bueno(s)</strong> o <strong class="text-[#F3F4F6]">${dNorm} normal(es)</strong>.`;
+      } else if (!n2Done) {
+        const dGood = Math.ceil(cas.n2Missing / goodNet);
+        hintEl.innerHTML = `¡Deudas de ${cas.monthName} cubiertas! Te faltan <strong class="text-[#6EE7B7]">${fmtCOP(cas.n2Missing)}</strong> (~${dGood} día bueno) para cerrar la cuota mensual de tu NKD 125.`;
+      } else {
+        hintEl.innerHTML = `<strong class="text-[#22C55E]">¡Excelente ritmo!</strong> Mes y Moto cubiertos. Cada nueva jornada entra directo a tus salidas, ahorro y abono a tarjeta.`;
+      }
+
+      // Pills de estado
+      const pillsEl = document.getElementById('coverage-pills');
+      pillsEl.innerHTML = [
+        ...cas.covered.map(b => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#22C55E]/15 text-[#22C55E] border border-[#22C55E]/30">${escapeHtml(b.name.split(' (')[0])} ${b.status === 'paid' ? '✓ Pagado' : '✓ Cubierto'}</span>`),
+        ...cas.pending.map(b => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#E879A9]/15 text-[#E879A9] border border-[#E879A9]/30">${escapeHtml(b.name.split(' (')[0])} (-${fmtCOP(b.missing)})</span>`)
+      ].join('');
+    }
+
+    function changeCalMonth(delta) {
+      let m = calMonth + delta;
+      let y = calYear;
+      if (m < 0) { m = 11; y--; }
+      if (m > 11) { m = 0; y++; }
+      // Limitar de Diciembre 2026 a Diciembre 2027
+      if (y < 2026 || (y === 2026 && m < 11) || y > 2027) return;
+      calYear = y;
+      calMonth = m;
+      SkyAudio.playSoftWisp();
+      renderCalendar();
+    }
+
+    function goToRealToday() {
+      calYear = REAL_TODAY.year;
+      calMonth = REAL_TODAY.month;
+      selectedDateKey = REAL_TODAY_KEY;
+      SkyAudio.playDropChime();
+      renderCalendar();
+      renderDayInspector();
+    }
+
+    function renderCalendar() {
+      document.getElementById('cal-month-title').textContent = `${MONTHS[calMonth]} ${calYear}`;
+      const grid = document.getElementById('calendar-grid');
+      const firstDay = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        cells.push('<div class="h-14 sm:h-16 rounded-xl bg-transparent"></div>');
+      }
+
+      let mWorkDays = 0;
+      let mGross = 0;
+      let mGas = 0;
+      let mApp = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = makeDateKey(calYear, calMonth, d);
+        const rec = state.days[key];
+        const isSel = key === selectedDateKey;
+        const isToday = key === REAL_TODAY_KEY;
+
+        let badge = '';
+        let cellStyle = 'bg-[#1A1D1B] border-[#232725] hover:border-[#22C55E]/40';
+
+        if (rec && rec.type === 'work') {
+          const net = Math.max(0, (rec.gross || 0) - (rec.gas || 0) - (rec.app || 0));
+          mWorkDays++;
+          mGross += rec.gross || 0;
+          mGas += rec.gas || 0;
+          mApp += rec.app || 0;
+          cellStyle = 'bg-[#22C55E]/10 border-[#22C55E]/35 hover:border-[#22C55E]';
+          badge = `<span class="text-[9px] sm:text-[10px] font-semibold text-[#22C55E] tabular-nums leading-none">+${Math.round(net / 1000)}k</span>`;
+        } else if (rec && rec.type === 'off') {
+          cellStyle = 'bg-[#131514] border-[#2E3330] hover:border-[#E879A9]/40';
+          badge = `<span class="text-[9px] text-[#9CA3AF] truncate max-w-full leading-none">${escapeHtml((rec.reason || 'Libre').slice(0, 6))}</span>`;
+        }
+
+        const selRing = isSel ? 'ring-2 ring-[#22C55E] ring-offset-1 ring-offset-[#0A0B0A]' : '';
+        const todayDot = isToday ? '<span class="w-1.5 h-1.5 rounded-full bg-[#E879A9] absolute top-1.5 right-1.5"></span>' : '';
+
+        cells.push(`
+          <button type="button" onclick="selectCalendarDate('${key}')" class="relative h-14 sm:h-16 rounded-xl border p-1.5 flex flex-col items-start justify-between transition-all ${cellStyle} ${selRing}">
+            ${todayDot}
+            <span class="text-xs font-semibold ${isToday ? 'text-[#E879A9]' : 'text-[#F3F4F6]'} tabular-nums">${d}</span>
+            ${badge}
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+
+      const mNet = Math.max(0, mGross - mGas - mApp);
+      const effPct = mGross > 0 ? Math.round((mNet / mGross) * 100) : 0;
+      document.getElementById('cal-month-stats').innerHTML = `
+        <div class="surface-soft p-2.5">
+          <span class="text-[10px] text-[#9CA3AF] block">Jornadas (${SHORT_MONTHS[calMonth]})</span>
+          <strong class="text-xs sm:text-sm text-[#F3F4F6] tabular-nums">${mWorkDays} días</strong>
+        </div>
+        <div class="surface-soft p-2.5">
+          <span class="text-[10px] text-[#9CA3AF] block">Neto del mes</span>
+          <strong class="text-xs sm:text-sm text-[#22C55E] tabular-nums">${fmtCOP(mNet)}</strong>
+        </div>
+        <div class="surface-soft p-2.5">
+          <span class="text-[10px] text-[#9CA3AF] block">Gasolina + App</span>
+          <strong class="text-xs sm:text-sm text-[#E879A9] tabular-nums">${fmtCOP(mGas + mApp)}</strong>
+        </div>
+        <div class="surface-soft p-2.5">
+          <span class="text-[10px] text-[#9CA3AF] block">Rendimiento neto</span>
+          <strong class="text-xs sm:text-sm text-[#D1D5DB] tabular-nums">${effPct}% del bruto</strong>
+        </div>
+      `;
+    }
+
+    function selectCalendarDate(key) {
+      selectedDateKey = key;
+      SkyAudio.playSoftWisp();
+      renderCalendar();
+      renderDayInspector();
+    }
+
+    function setInspectorMode(mode) {
+      inspectorMode = mode;
+      const wBtn = document.getElementById('mode-work-btn');
+      const oBtn = document.getElementById('mode-off-btn');
+      const wForm = document.getElementById('inspector-work-form');
+      const oForm = document.getElementById('inspector-off-form');
+
+      if (mode === 'work') {
+        wBtn.className = 'py-2 rounded-lg text-xs font-semibold transition-all bg-[#22C55E] text-[#0A0B0A]';
+        oBtn.className = 'py-2 rounded-lg text-xs font-medium transition-all text-[#9CA3AF] hover:text-[#F3F4F6]';
+        wForm.classList.remove('hidden');
+        oForm.classList.add('hidden');
+      } else {
+        oBtn.className = 'py-2 rounded-lg text-xs font-semibold transition-all bg-[#1A1D1B] text-[#F3F4F6] border border-[#2E3330]';
+        wBtn.className = 'py-2 rounded-lg text-xs font-medium transition-all text-[#9CA3AF] hover:text-[#F3F4F6]';
+        oForm.classList.remove('hidden');
+        wForm.classList.add('hidden');
+      }
+    }
+
+    function selectOffReason(reason) {
+      selectedOffReason = reason;
+      document.querySelectorAll('.off-reason-btn').forEach(btn => {
+        const active = btn.dataset.reason === reason;
+        btn.className = active
+          ? 'off-reason-btn py-2.5 px-3 rounded-xl border text-xs font-semibold bg-[#22C55E]/15 border-[#22C55E]/50 text-[#22C55E]'
+          : 'off-reason-btn py-2.5 px-3 rounded-xl border text-xs font-medium bg-[#1A1D1B] border-[#232725] text-[#9CA3AF] hover:text-[#F3F4F6]';
+      });
+    }
+
+    function renderDayInspector() {
+      const p = parseDateKey(selectedDateKey);
+      document.getElementById('inspector-date-title').textContent = `${p.day} de ${MONTHS[p.month]} ${p.year}`;
+
+      const presets = getPresetsConfig();
+      document.getElementById('preset-bueno-sub').textContent = `$${Math.round(presets.bueno.gross / 1000)}k bruto`;
+      document.getElementById('preset-normal-sub').textContent = `$${Math.round(presets.normal.gross / 1000)}k bruto`;
+      document.getElementById('preset-bajo-sub').textContent = `$${Math.round(presets.bajo.gross / 1000)}k bruto`;
+
+      const rec = state.days[selectedDateKey];
+      document.getElementById('btn-clear-day').classList.toggle('hidden', !rec);
+
+      if (rec && rec.type === 'off') {
+        setInspectorMode('off');
+        selectOffReason(rec.reason || 'Estudio');
+        document.getElementById('inp-off-note').value = rec.note || '';
+      } else {
+        setInspectorMode('work');
+        selectOffReason('Estudio');
+        document.getElementById('inp-gross').value = rec ? (rec.gross || '') : '';
+        document.getElementById('inp-gas').value = rec ? (rec.gas || '') : presets.bueno.gas;
+        document.getElementById('inp-app').value = rec ? (rec.app || '') : presets.bueno.app;
+        document.getElementById('inp-work-note').value = rec ? (rec.note || '') : '';
+      }
+      updateLiveEnvelopesPreview();
+    }
+
+    function applyWorkPreset(gross, gas, app) {
+      document.getElementById('inp-gross').value = gross;
+      document.getElementById('inp-gas').value = gas;
+      document.getElementById('inp-app').value = app;
+      SkyAudio.playSoftWisp();
+      updateLiveEnvelopesPreview();
+    }
+
+    function applyWorkPresetKey(key) {
+      const p = getPresetsConfig()[key] || getPresetsConfig().bueno;
+      applyWorkPreset(p.gross, p.gas, p.app);
+    }
+
+    function updateLiveEnvelopesPreview() {
+      const gross = Math.max(0, Number(document.getElementById('inp-gross').value) || 0);
+      const gas = Math.max(0, Number(document.getElementById('inp-gas').value) || 0);
+      const app = Math.max(0, Number(document.getElementById('inp-app').value) || 0);
+      const net = Math.max(0, gross - gas - app);
+
+      document.getElementById('preview-day-net').textContent = fmtCOP(net);
+
+      const totals = computeFinancialTotals();
+      const existing = state.days[selectedDateKey];
+      const existingNet = (existing && existing.type === 'work')
+        ? Math.max(0, (existing.gross || 0) - (existing.gas || 0) - (existing.app || 0))
+        : 0;
+      const baseCashWithoutThisDay = totals.totalBalance - existingNet;
+      const before = computeCascadeForMonth(targetPrepMonth, baseCashWithoutThisDay);
+
+      let rem = net;
+      const toN1 = Math.min(before.n1Missing, rem);
+      rem -= toN1;
+      const toN2 = Math.min(before.n2Missing, rem);
+      rem -= toN2;
+      const toN3 = Math.max(0, rem);
+
+      const rows = [];
+      if (toN1 > 0) {
+        const closesN1 = toN1 >= before.n1Missing;
+        rows.push(`
+          <div class="surface-soft px-2.5 py-2 flex items-center justify-between">
+            <span class="text-[#D1D5DB]">Nivel 1 · Deudas ${before.monthName} ${closesN1 ? '<strong class="text-[#22C55E]">(¡Cerrado!)</strong>' : ''}</span>
+            <strong class="text-[#22C55E] tabular-nums">+${fmtCOP(toN1)}</strong>
+          </div>
+        `);
+      }
+      if (toN2 > 0) {
+        const closesN2 = toN2 >= before.n2Missing;
+        rows.push(`
+          <div class="surface-soft px-2.5 py-2 flex items-center justify-between">
+            <span class="text-[#D1D5DB]">Nivel 2 · Cuota Moto NKD ${closesN2 ? '<strong class="text-[#22C55E]">(¡Lista!)</strong>' : ''}</span>
+            <strong class="text-[#6EE7B7] tabular-nums">+${fmtCOP(toN2)}</strong>
+          </div>
+        `);
+      }
+      if (toN3 > 0) {
+        rows.push(`
+          <div class="surface-soft px-2.5 py-2 flex items-center justify-between border-[#22C55E]/40 bg-[#22C55E]/[0.06]">
+            <span class="text-[#F3F4F6]">Nivel 3 · Novia / Ahorro / Tarjeta</span>
+            <strong class="text-[#22C55E] tabular-nums">+${fmtCOP(toN3)}</strong>
+          </div>
+        `);
+      }
+      if (rows.length === 0) {
+        rows.push('<div class="surface-soft px-2.5 py-2 text-[#9CA3AF]">Ingresa tu bruto del día para ver cómo avanza tu Cascada.</div>');
+      }
+
+      document.getElementById('preview-envelopes-grid').innerHTML = rows.join('');
+    }
+
+    function saveWorkDay() {
+      const gross = Math.max(0, Number(document.getElementById('inp-gross').value) || 0);
+      const gas = Math.max(0, Number(document.getElementById('inp-gas').value) || 0);
+      const app = Math.max(0, Number(document.getElementById('inp-app').value) || 0);
+      const note = document.getElementById('inp-work-note').value.trim();
+
+      if (gross <= 0) {
+        showToast('Ingresa el valor bruto de la jornada');
+        return;
+      }
+
+      const beforeTotals = computeFinancialTotals();
+      const existing = state.days[selectedDateKey];
+      const existingNet = (existing && existing.type === 'work')
+        ? Math.max(0, (existing.gross || 0) - (existing.gas || 0) - (existing.app || 0))
+        : 0;
+      const newNet = Math.max(0, gross - gas - app);
+
+      pushUndoSnapshot();
+      state.days[selectedDateKey] = { type: 'work', gross, gas, app, note };
+      saveState();
+
+      const afterTotals = computeFinancialTotals();
+      const p = parseDateKey(selectedDateKey);
+      recordImpactUpdate(
+        `Jornada del ${p.day} ${SHORT_MONTHS[p.month]}`,
+        newNet - existingNet,
+        beforeTotals.cascade,
+        afterTotals.cascade
+      );
+
+      SkyAudio.playCelestialBloom();
+      renderAll();
+      showToast(`Jornada guardada (+${fmtCOP(newNet)} netos)`);
+    }
+
+    function saveOffDay() {
+      const note = document.getElementById('inp-off-note').value.trim();
+      pushUndoSnapshot();
+      state.days[selectedDateKey] = { type: 'off', reason: selectedOffReason, note };
+      saveState();
+      SkyAudio.playDropChime();
+      renderAll();
+      showToast(`Día marcado como "${selectedOffReason}"`);
+    }
+
+    function clearSelectedDay() {
+      if (!state.days[selectedDateKey]) return;
+      pushUndoSnapshot();
+      delete state.days[selectedDateKey];
+      saveState();
+      SkyAudio.playPortalClose();
+      renderAll();
+      showToast('Registro del día eliminado');
+    }
+
+    function renderTimelineAndExtras() {
+      const totals = computeFinancialTotals();
+      const cas = totals.cascade;
+      const motoCfg = getMotoConfig();
+
+      document.getElementById('timeline-title').textContent = `Ruta cronológica · ${cas.monthName} 2027`;
+
+      const listEl = document.getElementById('timeline-bills-list');
+      if (cas.bills.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-[#9CA3AF]">No hay obligaciones configuradas para este mes.</p>';
+      } else {
+        const coveredMap = {};
+        cas.covered.forEach(c => { coveredMap[c.id] = c; });
+        const pendingMap = {};
+        cas.pending.forEach(p => { pendingMap[p.id] = p; });
+
+        listEl.innerHTML = cas.bills.map(b => {
+          const isPaid = !!state.paidBills[`${cas.monthIdx}:${b.id}`];
+          const cov = coveredMap[b.id];
+          const pen = pendingMap[b.id];
+          const daysLeft = getDaysUntilDate(2027, cas.monthIdx, b.day);
+          const daysTxt = daysLeft > 0 ? `en ${daysLeft} días` : (daysLeft === 0 ? '¡Hoy!' : `hace ${Math.abs(daysLeft)} días`);
+
+          let statusBadge = '';
+          if (isPaid) {
+            statusBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#22C55E]/20 text-[#22C55E] font-semibold">Pagado ✓</span>';
+          } else if (cov) {
+            statusBadge = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#22C55E]/15 text-[#86EFAC]">Cubierto en saldo</span>';
+          } else if (pen) {
+            statusBadge = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-[#E879A9]/15 text-[#E879A9] tabular-nums">Faltan ${fmtCOP(pen.missing)}</span>`;
+          }
+
+          return `
+            <div class="surface-soft p-3 flex items-center justify-between gap-2.5 ${isPaid ? 'opacity-70' : ''}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-lg bg-[#0E100F] border border-[#232725] flex flex-col items-center justify-center shrink-0">
+                  <span class="text-[9px] uppercase text-[#9CA3AF] leading-none">${SHORT_MONTHS[cas.monthIdx]}</span>
+                  <strong class="text-sm text-[#F3F4F6] tabular-nums leading-tight">${b.day}</strong>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-medium text-[#F3F4F6] truncate ${isPaid ? 'line-through text-[#9CA3AF]' : ''}">${escapeHtml(b.name)}</p>
+                  <div class="flex items-center gap-2 flex-wrap mt-0.5">
+                    <span class="text-[11px] text-[#9CA3AF] tabular-nums">${fmtCOP(b.amount)} · ${daysTxt}</span>
+                    ${statusBadge}
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="toggleBillPaid(${cas.monthIdx}, '${b.id}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-medium shrink-0 transition-colors ${isPaid ? 'border-[#232725] text-[#9CA3AF] hover:text-[#F3F4F6]' : 'border-[#22C55E]/40 text-[#22C55E] hover:bg-[#22C55E]/15'}">
+                ${isPaid ? 'Desmarcar' : 'Marcar pago'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Mini cuentas regresivas Tecno y SOAT
+      const dTecno = Math.max(0, getDaysUntilDate(2027, 5, 5));
+      const dSoat = Math.max(0, getDaysUntilDate(2027, 9, 5));
+      const tecnoSaved = (state.piggy.tecno || 0) + totals.tecnoAuto;
+      const soatSaved = (state.piggy.soat || 0) + totals.soatAuto;
+
+      document.getElementById('mini-countdown-tecno').innerHTML = `
+        <div class="flex justify-between items-center text-xs">
+          <strong class="text-[#F3F4F6]">Tecnomecánica (Jun)</strong>
+          <span class="text-[#E879A9] text-[11px] font-medium">${dTecno} días</span>
+        </div>
+        <p class="text-[11px] text-[#9CA3AF] tabular-nums">Llevas ${fmtCOP(tecnoSaved)} de ${fmtCOP(motoCfg.tecnoGoal)}</p>
+      `;
+
+      document.getElementById('mini-countdown-soat').innerHTML = `
+        <div class="flex justify-between items-center text-xs">
+          <strong class="text-[#F3F4F6]">SOAT NKD (Oct)</strong>
+          <span class="text-[#22C55E] text-[11px] font-medium">${dSoat} días</span>
+        </div>
+        <p class="text-[11px] text-[#9CA3AF] tabular-nums">Llevas ${fmtCOP(soatSaved)} de ${fmtCOP(motoCfg.soatGoal)}</p>
+      `;
+
+      // Movimientos extra
+      const extraEl = document.getElementById('extra-moves-list');
+      const moves = [...(state.extraMoves || [])].reverse();
+      if (moves.length === 0) {
+        extraEl.innerHTML = '<p class="text-xs text-[#9CA3AF] py-6 text-center">No has registrado ingresos o gastos extra todavía.</p>';
+      } else {
+        extraEl.innerHTML = moves.map(m => `
+          <div class="surface-soft p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-[#F3F4F6] truncate">${escapeHtml(m.title)}</p>
+              <p class="text-[10px] text-[#9CA3AF]">${escapeHtml(m.date || '')} ${m.category ? '· ' + escapeHtml(m.category) : ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-xs tabular-nums ${m.kind === 'in' ? 'text-[#22C55E]' : 'text-[#E879A9]'}">
+                ${m.kind === 'in' ? '+' : '-'}${fmtCOP(m.amount)}
+              </strong>
+              <button type="button" onclick="deleteExtraMove('${m.id}')" class="text-[#6B7280] hover:text-[#E879A9] text-sm px-1">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openExtraMoveModal() {
+      openModal('Registrar movimiento extra', `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="surface-soft p-2.5 flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="em-kind" value="out" checked class="accent-[#E879A9]" />
+              <span class="text-xs text-[#F3F4F6]">Gasto / Salida</span>
+            </label>
+            <label class="surface-soft p-2.5 flex items-center gap-2 cursor-pointer">
+              <input type="radio" name="em-kind" value="in" class="accent-[#22C55E]" />
+              <span class="text-xs text-[#F3F4F6]">Ingreso extra</span>
+            </label>
+          </div>
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Concepto</label>
+            <input id="em-title" type="text" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none" placeholder="Ej: Salida cine, bono, repuesto..." />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs text-[#9CA3AF] block mb-1">Monto ($)</label>
+              <input id="em-amount" type="number" min="100" step="1000" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" placeholder="35000" />
+            </div>
+            <div>
+              <label class="text-xs text-[#9CA3AF] block mb-1">Categoría</label>
+              <select id="em-cat" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none">
+                <option value="Salidas / Novia">Salidas / Novia</option>
+                <option value="Moto NKD">Moto NKD</option>
+                <option value="Personal">Personal</option>
+                <option value="Ingreso extra">Ingreso extra</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" onclick="saveExtraMove()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">
+            Guardar movimiento
+          </button>
+        </div>
+      `);
+    }
+
+    function saveExtraMove() {
+      const kind = document.querySelector('input[name="em-kind"]:checked').value;
+      const title = document.getElementById('em-title').value.trim();
+      const amount = Math.max(0, Number(document.getElementById('em-amount').value) || 0);
+      const category = document.getElementById('em-cat').value;
+      if (!title || amount <= 0) {
+        showToast('Completa el concepto y el monto');
+        return;
+      }
+
+      const beforeTotals = computeFinancialTotals();
+      pushUndoSnapshot();
+      state.extraMoves.push({
+        id: 'em-' + Date.now(),
+        kind,
+        title,
+        amount,
+        category,
+        date: REAL_TODAY_KEY
+      });
+      saveState();
+
+      const afterTotals = computeFinancialTotals();
+      recordImpactUpdate(title, kind === 'in' ? amount : -amount, beforeTotals.cascade, afterTotals.cascade);
+
+      closeModal();
+      renderAll();
+      showToast('Movimiento registrado');
+    }
+
+    function deleteExtraMove(id) {
+      pushUndoSnapshot();
+      state.extraMoves = (state.extraMoves || []).filter(m => m.id !== id);
+      saveState();
+      SkyAudio.playPortalClose();
+      renderAll();
+      showToast('Movimiento eliminado');
+    }
+
+    function openMonthSummaryModal() {
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      let work = 0, off = 0, gross = 0, gas = 0, app = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const rec = state.days[makeDateKey(calYear, calMonth, d)];
+        if (!rec) continue;
+        if (rec.type === 'work') {
+          work++;
+          gross += rec.gross || 0;
+          gas += rec.gas || 0;
+          app += rec.app || 0;
+        } else {
+          off++;
+        }
+      }
+      const net = Math.max(0, gross - gas - app);
+      const avg = work > 0 ? Math.round(net / work) : 0;
+
+      openModal(`Cierre de ${MONTHS[calMonth]} ${calYear}`, `
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="surface-soft p-3"><span class="text-[#9CA3AF] block">Días trabajados</span><strong class="text-base text-[#22C55E]">${work}</strong></div>
+          <div class="surface-soft p-3"><span class="text-[#9CA3AF] block">Días sin rodar</span><strong class="text-base text-[#F3F4F6]">${off}</strong></div>
+          <div class="surface-soft p-3"><span class="text-[#9CA3AF] block">Total bruto</span><strong class="text-base text-[#F3F4F6] tabular-nums">${fmtCOP(gross)}</strong></div>
+          <div class="surface-soft p-3"><span class="text-[#9CA3AF] block">Gasolina + App</span><strong class="text-base text-[#E879A9] tabular-nums">${fmtCOP(gas + app)}</strong></div>
+          <div class="surface-soft p-3 col-span-2 flex items-center justify-between">
+            <div><span class="text-[#9CA3AF] block">Ganancia neta del mes</span><strong class="text-lg text-[#22C55E] tabular-nums">${fmtCOP(net)}</strong></div>
+            <div class="text-right"><span class="text-[#9CA3AF] block">Promedio / jornada</span><strong class="text-sm text-[#D1D5DB] tabular-nums">${fmtCOP(avg)}</strong></div>
+          </div>
+        </div>
+      `);
+    }
+
+    /* =====================================================================
+       7. VISTA 2: PLAN 2027 (CHECKLIST ENRIQUECIDO POR COLORES)
+       ===================================================================== */
+    function selectPlanMonth(idx) {
+      planMonth = idx;
+      SkyAudio.playSoftWisp();
+      renderPlan();
+    }
+
+    function toggleBillPaid(monthIdx, billId) {
+      pushUndoSnapshot();
+      const key = `${monthIdx}:${billId}`;
+      if (state.paidBills[key]) delete state.paidBills[key];
+      else state.paidBills[key] = true;
+      saveState();
+      SkyAudio.playDropChime();
+      renderAll();
+    }
+
+    function advanceCascadeTargetMonth(nextIdx) {
+      targetPrepMonth = Math.max(0, Math.min(11, nextIdx));
+      SkyAudio.playCelestialBloom();
+      renderAll();
+      showToast(`Ahora estás preparando ${MONTHS[targetPrepMonth]} 2027 en tu Cascada`);
+    }
+
+    function renderPlan() {
+      const totals = computeFinancialTotals();
+      const cas = computeCascadeForMonth(planMonth, totals.totalBalance);
+
+      // Barra de meses
+      const barEl = document.getElementById('plan-months-bar');
+      let yearTotal = 0;
+      const monthlyTotals = MONTHS.map((_, i) => {
+        const s = getBillsForMonth(i).reduce((acc, b) => acc + b.amount, 0);
+        yearTotal += s;
+        return s;
+      });
+      document.getElementById('plan-year-summary').textContent = `Total obligaciones 2027: ${fmtCOP(yearTotal)}`;
+
+      barEl.innerHTML = SHORT_MONTHS.map((sm, idx) => {
+        const active = idx === planMonth;
+        const isPrep = idx === targetPrepMonth;
+        return `
+          <button type="button" onclick="selectPlanMonth(${idx})" class="py-2 px-1 rounded-xl text-xs font-medium transition-all border ${active ? 'bg-[#22C55E] text-[#0A0B0A] border-[#22C55E] font-semibold' : 'bg-[#1A1D1B] text-[#D1D5DB] border-[#232725] hover:border-[#22C55E]/40'}">
+            ${sm}${isPrep ? ' •' : ''}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('plan-month-heading').textContent = `${MONTHS[planMonth]} 2027`;
+      document.getElementById('plan-month-subtitle').textContent = `Obligaciones: ${fmtCOP(cas.n1TotalMonth)} · Cuota Moto: ${fmtCOP(cas.n2Target)} · Metas Nivel 3: ${fmtCOP(cas.n3TargetTotal)}`;
+
+      // Checklist 1: Obligaciones fijas
+      const billsEl = document.getElementById('plan-bills-checklist');
+      let paidCount = 0;
+      billsEl.innerHTML = cas.bills.map(b => {
+        const isPaid = !!state.paidBills[`${planMonth}:${b.id}`];
+        if (isPaid) paidCount++;
+        return `
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isPaid ? 'bg-[#22C55E]/10 border-[#22C55E]/35' : 'bg-[#E879A9]/[0.05] border-[#E879A9]/25 hover:border-[#E879A9]/50'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleBillPaid(${planMonth}, '${b.id}')" class="w-4 h-4 accent-[#22C55E] rounded cursor-pointer" />
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-medium ${isPaid ? 'line-through text-[#9CA3AF]' : 'text-[#F3F4F6]'} truncate">${escapeHtml(b.name)}</p>
+                <p class="text-[11px] text-[#9CA3AF]">Día ${b.day} de ${MONTHS[planMonth]} ${b.note ? '· ' + escapeHtml(b.note) : ''}</p>
+              </div>
+            </div>
+            <strong class="text-xs sm:text-sm tabular-nums shrink-0 ${isPaid ? 'text-[#22C55E]' : 'text-[#E879A9]'}">${fmtCOP(b.amount)}</strong>
+          </label>
+        `;
+      }).join('');
+
+      // Checklist 2: Cuotas Moto NKD (tono menta)
+      const motoItems = [
+        { name: 'Tecnomecánica (Jun)', val: cas.n2Tecno, target: cas.n2Targets.tecno },
+        { name: 'SOAT NKD (Oct)',      val: cas.n2Soat,  target: cas.n2Targets.soat },
+        { name: 'Taller & Aceite',     val: cas.n2Taller, target: cas.n2Targets.taller }
+      ];
+      let motoDoneCount = 0;
+      document.getElementById('plan-moto-checklist').innerHTML = motoItems.map(it => {
+        const done = it.val >= it.target && it.target > 0;
+        if (done) motoDoneCount++;
+        return `
+          <div class="p-3 rounded-xl border ${done ? 'bg-[#6EE7B7]/15 border-[#6EE7B7]/45' : 'bg-[#6EE7B7]/[0.04] border-[#6EE7B7]/20'} space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[#6EE7B7] font-medium truncate">${it.name}</span>
+              <span>${done ? '✓' : ''}</span>
+            </div>
+            <p class="text-xs font-semibold text-[#F3F4F6] tabular-nums">${fmtCOP(it.val)} <span class="text-[#9CA3AF] font-normal">/ ${fmtCOP(it.target)}</span></p>
+          </div>
+        `;
+      }).join('');
+
+      // Checklist 3: Metas Nivel 3 (tono gris-perla)
+      const l3Items = [
+        { name: 'Salidas / Novia', val: cas.n3Novia, target: cas.n3Targets.novia },
+        { name: cas.n3Targets.savingGoalName, val: cas.n3Ahorro, target: cas.n3Targets.ahorro },
+        { name: 'Abono Tarjeta', val: cas.n3Tarjeta, target: cas.n3Targets.tarjeta }
+      ];
+      let l3DoneCount = 0;
+      document.getElementById('plan-level3-checklist').innerHTML = l3Items.map(it => {
+        const done = it.val >= it.target && it.target > 0;
+        if (done) l3DoneCount++;
+        return `
+          <div class="p-3 rounded-xl border ${done ? 'bg-[#F3F4F6]/10 border-[#D1D5DB]/40' : 'bg-[#1A1D1B] border-[#262B28]'} space-y-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[#D1D5DB] font-medium truncate">${escapeHtml(it.name)}</span>
+              <span class="text-[#22C55E]">${done ? '✓' : ''}</span>
+            </div>
+            <p class="text-xs font-semibold text-[#F3F4F6] tabular-nums">${fmtCOP(it.val)} <span class="text-[#9CA3AF] font-normal">/ ${fmtCOP(it.target)}</span></p>
+          </div>
+        `;
+      }).join('');
+
+      // Indicador de cumplimiento del mes + botón pasar al mes siguiente
+      const totalItems = cas.bills.length + 6;
+      const doneItems = paidCount + motoDoneCount + l3DoneCount;
+      const monthPct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 100;
+      const closeBox = document.getElementById('plan-close-month-box');
+      closeBox.innerHTML = `
+        <span class="text-xs px-2.5 py-1 rounded-full bg-[#1A1D1B] border border-[#232725] text-[#22C55E] font-semibold tabular-nums">${monthPct}% cumplido</span>
+        ${planMonth < 11 ? `<button type="button" onclick="advanceCascadeTargetMonth(${planMonth + 1})" class="px-2.5 py-1 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/40 text-[11px] text-[#22C55E] font-medium hover:bg-[#22C55E]/25">Preparar ${SHORT_MONTHS[planMonth + 1]} →</button>` : ''}
+      `;
+
+      // Gráfica anual
+      const ctx = document.getElementById('plan-chart');
+      if (ctx) {
+        if (planChartInstance) planChartInstance.destroy();
+        planChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: SHORT_MONTHS,
+            datasets: [{
+              label: 'Obligaciones fijas',
+              data: monthlyTotals,
+              backgroundColor: monthlyTotals.map((_, i) => i === planMonth ? '#22C55E' : 'rgba(232, 121, 169, 0.45)'),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#9CA3AF', font: { size: 10 } } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF', font: { size: 10 }, callback: v => '$' + Math.round(v / 1000) + 'k' } }
+            }
+          }
+        });
+      }
+    }
+
+    /* =====================================================================
+       8. VISTA 3: TARJETA DE CRÉDITO (ABONOS REALES + SIMULADOR)
+       ===================================================================== */
+    function renderCard() {
+      const totals = computeFinancialTotals();
+      const initial = Number(state.cardInitialDebt) || 3600000;
+      const paid = totals.cardPaid;
+      const remaining = Math.max(0, initial - paid);
+      const pct = initial > 0 ? Math.min(100, Math.round((paid / initial) * 100)) : 100;
+
+      document.getElementById('card-remaining-txt').textContent = fmtCOP(remaining);
+      document.getElementById('card-paid-sub').textContent = `Abonado a capital: ${fmtCOP(paid)} de ${fmtCOP(initial)} (${pct}%)`;
+      document.getElementById('card-progress-bar').style.width = `${pct}%`;
+
+      const n3Tarj = totals.cascade.n3Tarjeta;
+      document.getElementById('card-n3-hint').textContent = n3Tarj > 0
+        ? `Tienes ${fmtCOP(n3Tarj)} acumulados en Nivel 3 listos para abonar a capital.`
+        : 'Al completar Nivel 1 y Nivel 2 se empezará a llenar tu abono extra a capital.';
+
+      const listEl = document.getElementById('card-payments-list');
+      const payments = [...(state.cardPayments || [])].reverse();
+      if (payments.length === 0) {
+        listEl.innerHTML = '<p class="text-xs text-[#9CA3AF] py-6 text-center">Aún no has registrado abonos extra a capital.</p>';
+      } else {
+        listEl.innerHTML = payments.map(p => `
+          <div class="surface-soft p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-[#22C55E] tabular-nums">+${fmtCOP(p.amount)}</p>
+              <p class="text-[11px] text-[#9CA3AF] truncate">${escapeHtml(p.date || '')} ${p.note ? '· ' + escapeHtml(p.note) : ''}</p>
+            </div>
+            <button type="button" onclick="deleteCardPayment('${p.id}')" class="text-[#6B7280] hover:text-[#E879A9] text-sm px-1.5">×</button>
+          </div>
+        `).join('');
+      }
+
+      renderCardSimulator();
+    }
+
+    function renderCardSimulator() {
+      const totals = computeFinancialTotals();
+      const remaining = Math.max(0, (Number(state.cardInitialDebt) || 3600000) - totals.cardPaid);
+      const extra = Number(document.getElementById('sim-extra-slider').value) || 0;
+      document.getElementById('sim-extra-val').textContent = `+${fmtCOP(extra)}/mes`;
+
+      const monthlyRate = 0.022; // ~2.2% efectivo mensual referencial
+      const minPay = 192500;
+
+      function simulate(extraPay) {
+        let bal = remaining;
+        let months = 0;
+        let totalInt = 0;
+        const series = [bal];
+        while (bal > 1000 && months < 48) {
+          const interest = bal * monthlyRate;
+          totalInt += interest;
+          const pay = Math.min(bal + interest, minPay + extraPay);
+          bal = Math.max(0, bal + interest - pay);
+          months++;
+          series.push(Math.round(bal));
+        }
+        return { months, totalInt, series };
+      }
+
+      const baseSim = simulate(0);
+      const fastSim = simulate(extra);
+      const savedInt = Math.max(0, Math.round(baseSim.totalInt - fastSim.totalInt));
+
+      document.getElementById('sim-months-out').textContent = remaining === 0 ? '¡Saldada!' : `${fastSim.months} meses`;
+      document.getElementById('sim-interest-saved').textContent = extra > 0
+        ? `Te ahorras aprox. ${fmtCOP(savedInt)} en intereses y sales ${Math.max(0, baseSim.months - fastSim.months)} mes(es) antes.`
+        : 'Con solo el mínimo tardarías más; prueba subir el abono extra.';
+
+      const ctx = document.getElementById('card-chart');
+      if (ctx) {
+        if (cardChartInstance) cardChartInstance.destroy();
+        const maxLen = Math.max(baseSim.series.length, fastSim.series.length);
+        const labels = Array.from({ length: maxLen }, (_, i) => `M${i}`);
+        cardChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Solo mínimo', data: baseSim.series, borderColor: '#E879A9', borderDash: [4, 4], tension: 0.3, pointRadius: 0 },
+              { label: 'Con abono extra', data: fastSim.series, borderColor: '#22C55E', backgroundColor: 'rgba(34,197,94,0.12)', fill: true, tension: 0.3, pointRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#9CA3AF', font: { size: 10 } } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#6B7280', font: { size: 10 } } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9CA3AF', font: { size: 10 }, callback: v => '$' + (v / 1000000).toFixed(1) + 'M' } }
+            }
+          }
+        });
+      }
+    }
+
+    function openCardPaymentModal() {
+      openModal('Registrar abono a capital', `
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Valor abonado ($)</label>
+            <input id="cp-amount" type="number" min="1000" step="5000" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" placeholder="200000" />
+          </div>
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Nota opcional</label>
+            <input id="cp-note" type="text" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none" placeholder="Ej: Abono Nivel 3 Enero" />
+          </div>
+          <button type="button" onclick="saveCardPayment()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">
+            Guardar abono a capital
+          </button>
+        </div>
+      `);
+    }
+
+    function saveCardPayment() {
+      const amount = Math.max(0, Number(document.getElementById('cp-amount').value) || 0);
+      const note = document.getElementById('cp-note').value.trim();
+      if (amount <= 0) { showToast('Ingresa un monto válido'); return; }
+      pushUndoSnapshot();
+      state.cardPayments.push({ id: 'cp-' + Date.now(), amount, note, date: REAL_TODAY_KEY });
+      saveState();
+      closeModal();
+      SkyAudio.playCelestialBloom();
+      renderAll();
+      showToast(`Abono de ${fmtCOP(amount)} descontado de tu tarjeta`);
+    }
+
+    function deleteCardPayment(id) {
+      pushUndoSnapshot();
+      state.cardPayments = (state.cardPayments || []).filter(p => p.id !== id);
+      saveState();
+      SkyAudio.playPortalClose();
+      renderAll();
+      showToast('Abono eliminado');
+    }
+
+    /* =====================================================================
+       9. VISTA 4: MI AKT NKD 125 (ALCANCÍAS SEPARADAS + ODÓMETRO + TALLER)
+       ===================================================================== */
+    function renderMoto() {
+      const totals = computeFinancialTotals();
+      const motoCfg = getMotoConfig();
+
+      // Tecnomecánica (Junio)
+      const tAuto = totals.tecnoAuto;
+      const tManual = state.piggy.tecno || 0;
+      const tSaved = tAuto + tManual;
+      const tPct = motoCfg.tecnoGoal > 0 ? Math.min(100, Math.round((tSaved / motoCfg.tecnoGoal) * 100)) : 100;
+      const daysTecno = Math.max(1, getDaysUntilDate(2027, 5, 5));
+
+      document.getElementById('tecno-saved-txt').textContent = `Acumulado: ${fmtCOP(tSaved)} (${tPct}%)`;
+      document.getElementById('tecno-goal-txt').textContent = `Meta: ${fmtCOP(motoCfg.tecnoGoal)}`;
+      document.getElementById('tecno-bar').style.width = `${tPct}%`;
+      document.getElementById('tecno-breakdown').textContent = `Cuota Cascada Nivel 2: ${fmtCOP(tAuto)} · Aportes extra: ${fmtCOP(tManual)}`;
+      document.getElementById('tecno-countdown').textContent = `Faltan ${daysTecno} días · Sugerido: ${fmtCOP(Math.max(0, motoCfg.tecnoGoal - tSaved) / Math.max(1, Math.ceil(daysTecno / 30)))} / mes`;
+
+      // SOAT (Octubre)
+      const sAuto = totals.soatAuto;
+      const sManual = state.piggy.soat || 0;
+      const sSaved = sAuto + sManual;
+      const sPct = motoCfg.soatGoal > 0 ? Math.min(100, Math.round((sSaved / motoCfg.soatGoal) * 100)) : 100;
+      const daysSoat = Math.max(1, getDaysUntilDate(2027, 9, 5));
+
+      document.getElementById('soat-saved-txt').textContent = `Acumulado: ${fmtCOP(sSaved)} (${sPct}%)`;
+      document.getElementById('soat-goal-txt').textContent = `Meta: ${fmtCOP(motoCfg.soatGoal)}`;
+      document.getElementById('soat-bar').style.width = `${sPct}%`;
+      document.getElementById('soat-breakdown').textContent = `Cuota Cascada Nivel 2: ${fmtCOP(sAuto)} · Aportes extra: ${fmtCOP(sManual)}`;
+      document.getElementById('soat-countdown').textContent = `Faltan ${daysSoat} días · Sugerido: ${fmtCOP(Math.max(0, motoCfg.soatGoal - sSaved) / Math.max(1, Math.ceil(daysSoat / 30)))} / mes`;
+
+      // Odómetro y cambio de aceite
+      const odo = state.odometer || { currentKm: 24500, lastOilKm: 23000, intervalKm: 2000 };
+      const intervalKm = Math.max(500, Number(odo.intervalKm) || 2000);
+      const sinceOil = Math.max(0, (odo.currentKm || 0) - (odo.lastOilKm || 0));
+      const remKm = intervalKm - sinceOil;
+      const odoPct = Math.min(100, Math.round((sinceOil / intervalKm) * 100));
+
+      document.getElementById('odo-current').textContent = `${fmtNum(odo.currentKm)} km`;
+      document.getElementById('odo-since').textContent = `${fmtNum(sinceOil)} km`;
+      const odoStatus = document.getElementById('odo-status');
+      const odoBar = document.getElementById('odo-bar');
+      if (remKm <= 0) {
+        odoStatus.textContent = `¡Cambiar ya! (+${fmtNum(Math.abs(remKm))} km)`;
+        odoStatus.className = 'text-sm sm:text-base text-[#E879A9] tabular-nums';
+        odoBar.className = 'h-full bg-[#E879A9] rounded-full transition-all duration-500';
+      } else if (remKm <= 300) {
+        odoStatus.textContent = `Pronto (${fmtNum(remKm)} km)`;
+        odoStatus.className = 'text-sm sm:text-base text-[#E879A9] tabular-nums';
+        odoBar.className = 'h-full bg-[#E879A9] rounded-full transition-all duration-500';
+      } else {
+        odoStatus.textContent = `Faltan ${fmtNum(remKm)} km`;
+        odoStatus.className = 'text-sm sm:text-base text-[#22C55E] tabular-nums';
+        odoBar.className = 'h-full bg-[#22C55E] rounded-full transition-all duration-500';
+      }
+      odoBar.style.width = `${odoPct}%`;
+
+      // Checklist reparaciones
+      const repEl = document.getElementById('repairs-list');
+      repEl.innerHTML = (state.repairs || []).map(r => `
+        <div class="surface-soft p-3 flex items-center justify-between gap-2 ${r.done ? 'opacity-65' : ''}">
+          <label class="flex items-center gap-2.5 cursor-pointer min-w-0">
+            <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleRepair('${r.id}')" class="w-4 h-4 accent-[#22C55E] cursor-pointer" />
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-[#F3F4F6] truncate ${r.done ? 'line-through text-[#9CA3AF]' : ''}">${escapeHtml(r.title)}</p>
+              <span class="text-[10px] text-[#9CA3AF]">${escapeHtml(r.priority || 'General')} · Est. ${fmtCOP(r.est)}</span>
+            </div>
+          </label>
+          <button type="button" onclick="deleteRepair('${r.id}')" class="text-[#6B7280] hover:text-[#E879A9] text-sm px-1">×</button>
+        </div>
+      `).join('');
+
+      // Bitácora taller
+      const logs = [...(state.maintLogs || [])].reverse();
+      document.getElementById('maint-total-sub').textContent = `Total invertido: ${fmtCOP(totals.maintPaid)}`;
+      const logsEl = document.getElementById('maint-logs-list');
+      if (logs.length === 0) {
+        logsEl.innerHTML = '<p class="text-xs text-[#9CA3AF] py-6 text-center">Sin gastos de taller registrados aún.</p>';
+      } else {
+        logsEl.innerHTML = logs.map(m => `
+          <div class="surface-soft p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-[#F3F4F6] truncate">${escapeHtml(m.title)}</p>
+              <p class="text-[10px] text-[#9CA3AF]">${escapeHtml(m.date || '')}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="text-xs text-[#E879A9] tabular-nums">-${fmtCOP(m.cost)}</strong>
+              <button type="button" onclick="deleteMaintLog('${m.id}')" class="text-[#6B7280] hover:text-[#E879A9] text-sm px-1">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openPiggyModal(type) {
+      const label = type === 'tecno' ? 'Tecnomecánica (Junio)' : 'SOAT NKD 125 (Octubre)';
+      openModal(`Aporte extra · ${label}`, `
+        <div class="space-y-3">
+          <p class="text-xs text-[#9CA3AF]">Este monto se separa como ahorro protegido dentro de tu alcancía de ${label}.</p>
+          <input id="piggy-val" type="number" min="1000" step="5000" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" placeholder="30000" />
+          <button type="button" onclick="savePiggyDeposit('${type}')" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">
+            Guardar aporte
+          </button>
+        </div>
+      `);
+    }
+
+    function savePiggyDeposit(type) {
+      const val = Math.max(0, Number(document.getElementById('piggy-val').value) || 0);
+      if (val <= 0) { showToast('Ingresa un valor válido'); return; }
+      pushUndoSnapshot();
+      state.piggy[type] = (state.piggy[type] || 0) + val;
+      saveState();
+      closeModal();
+      SkyAudio.playCelestialBloom();
+      renderAll();
+      showToast(`Aporte de ${fmtCOP(val)} guardado en tu alcancía`);
+    }
+
+    function openOdometerModal() {
+      const odo = state.odometer || { currentKm: 24500, lastOilKm: 23000, intervalKm: 2000 };
+      openModal('Actualizar kilometraje NKD 125', `
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Kilometraje actual del tablero</label>
+            <input id="odo-inp-cur" type="number" min="0" value="${odo.currentKm}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Km del último cambio de aceite</label>
+            <input id="odo-inp-last" type="number" min="0" value="${odo.lastOilKm}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" />
+          </div>
+          <button type="button" onclick="saveOdometer()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">
+            Guardar kilometraje
+          </button>
+        </div>
+      `);
+    }
+
+    function saveOdometer() {
+      const cur = Math.max(0, Number(document.getElementById('odo-inp-cur').value) || 0);
+      const last = Math.max(0, Number(document.getElementById('odo-inp-last').value) || 0);
+      pushUndoSnapshot();
+      state.odometer.currentKm = cur;
+      state.odometer.lastOilKm = Math.min(cur, last);
+      saveState();
+      closeModal();
+      SkyAudio.playDropChime();
+      renderMoto();
+      showToast('Kilometraje actualizado');
+    }
+
+    function markOilChanged() {
+      pushUndoSnapshot();
+      state.odometer.lastOilKm = state.odometer.currentKm;
+      saveState();
+      SkyAudio.playCelestialBloom();
+      renderMoto();
+      showToast('Cambio de aceite registrado en tu Km actual');
+    }
+
+    function toggleRepair(id) {
+      pushUndoSnapshot();
+      const r = (state.repairs || []).find(x => x.id === id);
+      if (r) r.done = !r.done;
+      saveState();
+      SkyAudio.playDropChime();
+      renderMoto();
+    }
+
+    function deleteRepair(id) {
+      pushUndoSnapshot();
+      state.repairs = (state.repairs || []).filter(x => x.id !== id);
+      saveState();
+      renderMoto();
+    }
+
+    function openAddRepairModal() {
+      openModal('Nuevo pendiente mecánico', `
+        <div class="space-y-3">
+          <input id="rep-title" type="text" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none" placeholder="Ej: Cambio de pastillas traseras" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="rep-est" type="number" min="0" step="5000" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" placeholder="Estimado $" />
+            <select id="rep-prio" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none">
+              <option value="Alta">Prioridad Alta</option>
+              <option value="Pre-CDA">Pre-CDA</option>
+              <option value="Normal">Normal</option>
+            </select>
+          </div>
+          <button type="button" onclick="saveNewRepair()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">Agregar</button>
+        </div>
+      `);
+    }
+
+    function saveNewRepair() {
+      const title = document.getElementById('rep-title').value.trim();
+      const est = Math.max(0, Number(document.getElementById('rep-est').value) || 0);
+      const priority = document.getElementById('rep-prio').value;
+      if (!title) { showToast('Escribe el pendiente'); return; }
+      pushUndoSnapshot();
+      state.repairs.push({ id: 'rep-' + Date.now(), title, est, priority, done: false });
+      saveState();
+      closeModal();
+      renderMoto();
+      showToast('Pendiente agregado');
+    }
+
+    function openMaintLogModal() {
+      openModal('Registrar gasto de taller', `
+        <div class="space-y-3">
+          <input id="ml-title" type="text" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none" placeholder="Ej: Cambio de aceite + filtro" />
+          <input id="ml-cost" type="number" min="1000" step="1000" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" placeholder="Valor $" />
+          <button type="button" onclick="saveMaintLog()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">Guardar gasto</button>
+        </div>
+      `);
+    }
+
+    function saveMaintLog() {
+      const title = document.getElementById('ml-title').value.trim();
+      const cost = Math.max(0, Number(document.getElementById('ml-cost').value) || 0);
+      if (!title || cost <= 0) { showToast('Completa concepto y valor'); return; }
+      pushUndoSnapshot();
+      state.maintLogs.push({ id: 'ml-' + Date.now(), title, cost, date: REAL_TODAY_KEY });
+      saveState();
+      closeModal();
+      SkyAudio.playDropChime();
+      renderAll();
+      showToast('Gasto de taller registrado');
+    }
+
+    function deleteMaintLog(id) {
+      pushUndoSnapshot();
+      state.maintLogs = (state.maintLogs || []).filter(m => m.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    /* =====================================================================
+       10. PANEL DE CONFIGURACIÓN COMPLETO
+       ===================================================================== */
+    function openConfigModal() {
+      const moto = getMotoConfig();
+      const l3 = getLevel3Config();
+      const presets = getPresetsConfig();
+
+      const billsHtml = (state.bills || []).map(b => `
+        <div class="surface-soft p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-[#F3F4F6] truncate">${escapeHtml(b.name)}</p>
+            <p class="text-[11px] text-[#9CA3AF] tabular-nums">${fmtCOP(b.amount)} · Día ${b.day} · ${SHORT_MONTHS[b.startMonth]} a ${SHORT_MONTHS[b.endMonth]}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openEditBillModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-[#0E100F] border border-[#232725] hover:border-[#22C55E]/50 text-[11px] text-[#22C55E]">Editar</button>
+            <button type="button" onclick="deleteBill('${b.id}')" class="px-2 py-1 rounded-lg bg-[#0E100F] border border-[#232725] hover:border-[#E879A9]/50 text-[11px] text-[#E879A9]">×</button>
+          </div>
+        </div>
+      `).join('');
+
+      openModal('Configuración de tu Plan 2027', `
+        <div class="space-y-5">
+          <!-- Obligaciones fijas -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs uppercase tracking-wider text-[#22C55E] font-semibold">1. Obligaciones fijas</h4>
+              <button type="button" onclick="openEditBillModal(null)" class="px-2.5 py-1 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/40 text-[11px] text-[#22C55E] font-medium">+ Nueva cuota</button>
+            </div>
+            <div class="space-y-2">${billsHtml}</div>
+          </div>
+
+          <!-- Nivel 2 Moto -->
+          <div class="space-y-2 pt-3 border-t border-[#232725]">
+            <h4 class="text-xs uppercase tracking-wider text-[#6EE7B7] font-semibold">2. Cuotas Nivel 2 (Moto NKD 125)</h4>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div><label class="text-[10px] text-[#9CA3AF]">Tecno / mes</label><input id="cfg-m-tecno" type="number" value="${moto.tecno}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">SOAT / mes</label><input id="cfg-m-soat" type="number" value="${moto.soat}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Taller / mes</label><input id="cfg-m-taller" type="number" value="${moto.taller}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div><label class="text-[10px] text-[#9CA3AF]">Meta total Tecno</label><input id="cfg-m-tgoal" type="number" value="${moto.tecnoGoal}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Meta total SOAT</label><input id="cfg-m-sgoal" type="number" value="${moto.soatGoal}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+            </div>
+          </div>
+
+          <!-- Nivel 3 Metas -->
+          <div class="space-y-2 pt-3 border-t border-[#232725]">
+            <h4 class="text-xs uppercase tracking-wider text-[#E879A9] font-semibold">3. Metas mensuales Nivel 3</h4>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div><label class="text-[10px] text-[#9CA3AF]">Salidas / Novia</label><input id="cfg-l3-novia" type="number" value="${l3.novia}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Ahorro / mes</label><input id="cfg-l3-ahorro" type="number" value="${l3.ahorro}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Abono Tarjeta</label><input id="cfg-l3-tarj" type="number" value="${l3.tarjeta}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div><label class="text-[10px] text-[#9CA3AF]">Nombre de tu meta de ahorro</label><input id="cfg-l3-sname" type="text" value="${escapeHtml(l3.savingGoalName)}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6]" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Objetivo ahorro ($)</label><input id="cfg-l3-starget" type="number" value="${l3.savingGoalTarget}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+            </div>
+          </div>
+
+          <!-- Valores base y presets -->
+          <div class="space-y-2 pt-3 border-t border-[#232725]">
+            <h4 class="text-xs uppercase tracking-wider text-[#9CA3AF] font-semibold">4. Valores base &amp; Presets inDrive</h4>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div><label class="text-[10px] text-[#9CA3AF]">Saldo base ($)</label><input id="cfg-base-bal" type="number" value="${state.baseBalance}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Deuda Tarjeta ($)</label><input id="cfg-card-init" type="number" value="${state.cardInitialDebt}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Aceite cada (km)</label><input id="cfg-oil-int" type="number" value="${state.odometer.intervalKm}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div><label class="text-[10px] text-[#9CA3AF]">Bruto Bueno</label><input id="cfg-p-bueno" type="number" value="${presets.bueno.gross}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Bruto Normal</label><input id="cfg-p-normal" type="number" value="${presets.normal.gross}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+              <div><label class="text-[10px] text-[#9CA3AF]">Bruto Suave</label><input id="cfg-p-bajo" type="number" value="${presets.bajo.gross}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6] tabular-nums" /></div>
+            </div>
+          </div>
+
+          <button type="button" onclick="saveGeneralConfig()" class="w-full py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">
+            Guardar configuración
+          </button>
+        </div>
+      `, 'lg');
+    }
+
+    function saveGeneralConfig() {
+      pushUndoSnapshot();
+      state.config.moto.tecno = Math.max(0, Number(document.getElementById('cfg-m-tecno').value) || 0);
+      state.config.moto.soat = Math.max(0, Number(document.getElementById('cfg-m-soat').value) || 0);
+      state.config.moto.taller = Math.max(0, Number(document.getElementById('cfg-m-taller').value) || 0);
+      state.config.moto.tecnoGoal = Math.max(10000, Number(document.getElementById('cfg-m-tgoal').value) || 265000);
+      state.config.moto.soatGoal = Math.max(10000, Number(document.getElementById('cfg-m-sgoal').value) || 370000);
+
+      state.config.level3.novia = Math.max(0, Number(document.getElementById('cfg-l3-novia').value) || 0);
+      state.config.level3.ahorro = Math.max(0, Number(document.getElementById('cfg-l3-ahorro').value) || 0);
+      state.config.level3.tarjeta = Math.max(0, Number(document.getElementById('cfg-l3-tarj').value) || 0);
+      state.config.level3.savingGoalName = document.getElementById('cfg-l3-sname').value.trim() || 'Fondo de emergencia';
+      state.config.level3.savingGoalTarget = Math.max(10000, Number(document.getElementById('cfg-l3-starget').value) || 1500000);
+
+      state.baseBalance = Number(document.getElementById('cfg-base-bal').value) || 0;
+      state.cardInitialDebt = Math.max(0, Number(document.getElementById('cfg-card-init').value) || 0);
+      state.odometer.intervalKm = Math.max(500, Number(document.getElementById('cfg-oil-int').value) || 2000);
+
+      state.config.presets.bueno.gross = Math.max(10000, Number(document.getElementById('cfg-p-bueno').value) || 100000);
+      state.config.presets.normal.gross = Math.max(10000, Number(document.getElementById('cfg-p-normal').value) || 80000);
+      state.config.presets.bajo.gross = Math.max(10000, Number(document.getElementById('cfg-p-bajo').value) || 60000);
+
+      saveState();
+      closeModal();
+      SkyAudio.playCelestialBloom();
+      renderAll();
+      showToast('Configuración guardada');
+    }
+
+    function openEditBillModal(billId) {
+      const b = billId ? (state.bills || []).find(x => x.id === billId) : null;
+      const monthOpts = (sel) => MONTHS.map((m, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${m}</option>`).join('');
+
+      openModal(b ? `Editar: ${b.name}` : 'Nueva obligación fija', `
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Nombre</label>
+            <input id="eb-name" type="text" value="${b ? escapeHtml(b.name) : ''}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none" placeholder="Ej: Internet hogar" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs text-[#9CA3AF] block mb-1">Monto mensual ($)</label>
+              <input id="eb-amount" type="number" min="0" step="1000" value="${b ? b.amount : ''}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" />
+            </div>
+            <div>
+              <label class="text-xs text-[#9CA3AF] block mb-1">Día de pago (1–31)</label>
+              <input id="eb-day" type="number" min="1" max="31" value="${b ? b.day : 10}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] tabular-nums outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs text-[#9CA3AF] block mb-1">Mes de inicio</label>
+              <select id="eb-start" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none">${monthOpts(b ? b.startMonth : 0)}</select>
+            </div>
+            <div>
+              <label class="text-xs text-[#9CA3AF] block mb-1">Mes de fin</label>
+              <select id="eb-end" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none">${monthOpts(b ? b.endMonth : 11)}</select>
+            </div>
+          </div>
+          ${b ? `
+            <div class="surface-soft p-3 space-y-2">
+              <label class="flex items-center gap-2 text-xs text-[#D1D5DB] cursor-pointer">
+                <input id="eb-split-check" type="checkbox" class="accent-[#22C55E]" onchange="document.getElementById('eb-split-month-wrap').classList.toggle('hidden', !this.checked)" />
+                <span>Aplicar nuevo precio solo desde un mes en adelante</span>
+              </label>
+              <div id="eb-split-month-wrap" class="hidden">
+                <select id="eb-split-month" class="w-full bg-[#0E100F] border border-[#262B28] rounded-lg px-2.5 py-1.5 text-xs text-[#F3F4F6]">
+                  ${monthOpts(Math.min(b.endMonth, Math.max(b.startMonth + 1, targetPrepMonth)))}
+                </select>
+                <p class="text-[10px] text-[#9CA3AF] mt-1">No alterará los meses anteriores que ya pagaste.</p>
+              </div>
+            </div>
+          ` : ''}
+          <div>
+            <label class="text-xs text-[#9CA3AF] block mb-1">Nota opcional</label>
+            <input id="eb-note" type="text" value="${b ? escapeHtml(b.note || '') : ''}" class="w-full bg-[#0E100F] border border-[#262B28] rounded-xl px-3 py-2 text-xs text-[#F3F4F6] outline-none" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openConfigModal()" class="px-4 py-2.5 rounded-xl bg-[#1A1D1B] border border-[#232725] text-xs text-[#9CA3AF]">Volver</button>
+            <button type="button" onclick="saveBillEdit(${b ? `'${b.id}'` : 'null'})" class="flex-1 py-2.5 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-[#0A0B0A] text-xs font-semibold">Guardar obligación</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveBillEdit(billId) {
+      const name = document.getElementById('eb-name').value.trim();
+      const amount = Math.max(0, Number(document.getElementById('eb-amount').value) || 0);
+      const day = Math.max(1, Math.min(31, Number(document.getElementById('eb-day').value) || 1));
+      const startMonth = Number(document.getElementById('eb-start').value);
+      const endMonth = Math.max(startMonth, Number(document.getElementById('eb-end').value));
+      const note = document.getElementById('eb-note').value.trim();
+
+      if (!name || amount <= 0) { showToast('Completa nombre y monto'); return; }
+
+      pushUndoSnapshot();
+      if (billId) {
+        const idx = state.bills.findIndex(x => x.id === billId);
+        if (idx >= 0) {
+          const orig = state.bills[idx];
+          const splitChk = document.getElementById('eb-split-check');
+          const splitMonth = splitChk && splitChk.checked ? Number(document.getElementById('eb-split-month').value) : -1;
+
+          if (splitMonth > orig.startMonth && splitMonth <= endMonth) {
+            state.bills[idx] = { ...orig, endMonth: splitMonth - 1 };
+            state.bills.push({
+              id: orig.id + '-v' + splitMonth,
+              name,
+              amount,
+              day,
+              startMonth: splitMonth,
+              endMonth,
+              note: note || `Ajustado desde ${SHORT_MONTHS[splitMonth]}`
+            });
+          } else {
+            state.bills[idx] = { ...orig, name, amount, day, startMonth, endMonth, note };
+          }
+        }
+      } else {
+        state.bills.push({ id: 'bill-' + Date.now(), name, amount, day, startMonth, endMonth, note });
+      }
+
+      saveState();
+      renderAll();
+      openConfigModal();
+      showToast('Obligación actualizada');
+    }
+
+    function deleteBill(billId) {
+      pushUndoSnapshot();
+      state.bills = (state.bills || []).filter(b => b.id !== billId);
+      saveState();
+      renderAll();
+      openConfigModal();
+      showToast('Obligación eliminada');
+    }
+
+    /* =====================================================================
+       11. RESPALDO JSON + GENERADOR DE 4 ARCHIVOS PWA REALES PARA CHROME
+       ===================================================================== */
+    function openBackupModal() {
+      openModal('Respaldo & Instalación PWA', `
+        <div class="space-y-4">
+          <div class="surface-soft p-3.5 space-y-2.5">
+            <h4 class="text-xs font-semibold text-[#F3F4F6]">Respaldo de tus datos (JSON)</h4>
+            <p class="text-[11px] text-[#9CA3AF]">Todo se guarda automáticamente en este dispositivo. Exporta una copia cuando quieras pasar tus datos a otro equipo.</p>
+            <div class="flex gap-2">
+              <button type="button" onclick="exportBackupJSON()" class="flex-1 py-2 rounded-lg bg-[#22C55E] text-[#0A0B0A] text-xs font-semibold">Exportar JSON</button>
+              <label class="flex-1 py-2 rounded-lg bg-[#0E100F] border border-[#232725] text-xs text-[#D1D5DB] text-center cursor-pointer hover:border-[#22C55E]/40">
+                Importar JSON
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div class="surface-soft p-3.5 space-y-2.5">
+            <h4 class="text-xs font-semibold text-[#22C55E]">Archivos para instalar en Chrome (GitHub Pages)</h4>
+            <p class="text-[11px] text-[#9CA3AF]">Chrome exige estos 4 archivos junto a tu <code>index.html</code> para habilitar <strong>Instalar app</strong>:</p>
+            <button type="button" onclick="downloadAllPWAFiles()" class="w-full py-2.5 rounded-xl bg-[#22C55E]/15 border border-[#22C55E]/45 text-[#22C55E] text-xs font-semibold hover:bg-[#22C55E]/25">
+              Descargar los 4 archivos PWA
+            </button>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <button type="button" onclick="downloadManifestFile()" class="py-1.5 rounded-lg bg-[#0E100F] border border-[#232725] text-[#D1D5DB] hover:border-[#22C55E]/40">1. manifest.json</button>
+              <button type="button" onclick="downloadSWFile()" class="py-1.5 rounded-lg bg-[#0E100F] border border-[#232725] text-[#D1D5DB] hover:border-[#22C55E]/40">2. sw.js</button>
+              <button type="button" onclick="downloadPWAIcon(192)" class="py-1.5 rounded-lg bg-[#0E100F] border border-[#232725] text-[#D1D5DB] hover:border-[#22C55E]/40">3. icon-192.png</button>
+              <button type="button" onclick="downloadPWAIcon(512)" class="py-1.5 rounded-lg bg-[#0E100F] border border-[#232725] text-[#D1D5DB] hover:border-[#22C55E]/40">4. icon-512.png</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[#232725] flex justify-end">
+            <button type="button" onclick="openResetConfirmModal()" class="text-[11px] text-[#E879A9] hover:underline">Restablecer app de fábrica</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function openResetConfirmModal() {
+      openModal('¿Restablecer todos los datos?', `
+        <div class="space-y-4">
+          <p class="text-xs text-[#D1D5DB]">Esta acción borrará tus jornadas y pagos guardados en este dispositivo y volverá a los valores iniciales de 2027.</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2 rounded-xl bg-[#1A1D1B] border border-[#232725] text-xs text-[#D1D5DB]">Cancelar</button>
+            <button type="button" onclick="resetFactoryState()" class="flex-1 py-2 rounded-xl bg-[#E879A9] text-[#0A0B0A] text-xs font-semibold">Sí, restablecer</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function resetFactoryState() {
+      pushUndoSnapshot();
+      state = createDefaultState();
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('Aplicación restablecida');
+    }
+
+    function triggerDownloadBlob(filename, blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      triggerDownloadBlob(`finanzas-2027-respaldo-${REAL_TODAY_KEY}.json`, blob);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          pushUndoSnapshot();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+          state = loadState();
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Respaldo importado con éxito');
+        } catch {
+          showToast('El archivo JSON no es válido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadManifestFile() {
+      const manifest = {
+        name: 'Finanzas 2027 — inDrive & NKD 125',
+        short_name: 'Finanzas 2027',
+        start_url: './index.html',
+        scope: './',
+        display: 'standalone',
+        background_color: '#0A0B0A',
+        theme_color: '#0A0B0A',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      triggerDownloadBlob('manifest.json', new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/manifest+json' }));
+    }
+
+    function downloadSWFile() {
+      const swCode = `const CACHE_NAME = 'finanzas-2027-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});`;
+      triggerDownloadBlob('sw.js', new Blob([swCode], { type: 'application/javascript' }));
+    }
+
+    function downloadPWAIcon(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const c = canvas.getContext('2d');
+
+      c.fillStyle = '#0A0B0A';
+      c.fillRect(0, 0, size, size);
+
+      const grad = c.createRadialGradient(size * 0.5, size * 0.45, size * 0.05, size * 0.5, size * 0.5, size * 0.5);
+      grad.addColorStop(0, 'rgba(34, 197, 94, 0.28)');
+      grad.addColorStop(1, 'rgba(10, 11, 10, 0)');
+      c.fillStyle = grad;
+      c.fillRect(0, 0, size, size);
+
+      c.strokeStyle = '#22C55E';
+      c.lineWidth = Math.max(4, size * 0.035);
+      const pad = size * 0.14;
+      c.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+      c.fillStyle = '#F3F4F6';
+      c.font = `bold ${Math.round(size * 0.28)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('27', size * 0.5, size * 0.48);
+
+      c.fillStyle = '#22C55E';
+      c.font = `600 ${Math.round(size * 0.095)}px sans-serif`;
+      c.fillText('NKD 125', size * 0.5, size * 0.72);
+
+      canvas.toBlob(blob => {
+        if (blob) triggerDownloadBlob(`icon-${size}.png`, blob);
+      }, 'image/png');
+    }
+
+    function downloadAllPWAFiles() {
+      downloadManifestFile();
+      setTimeout(downloadSWFile, 250);
+      setTimeout(() => downloadPWAIcon(192), 500);
+      setTimeout(() => downloadPWAIcon(512), 750);
+      showToast('Descargando los 4 archivos PWA...');
+    }
+
+    /* =====================================================================
+       12. ARRANQUE GLOBAL Y PWA
+       ===================================================================== */
+    function renderAll() {
+      renderKPIs();
+      renderDebtCoverageCard();
+      renderCalendar();
+      renderDayInspector();
+      renderTimelineAndExtras();
+      renderPinkDots();
+      if (currentTab === 'plan') renderPlan();
+      if (currentTab === 'card') renderCard();
+      if (currentTab === 'moto') renderMoto();
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function triggerInstallPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-install-pwa');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.onload = function () {
+      applyFontPreset(state.fontPreset || 'organica');
+      updateSoundButton();
+      updateUndoButton();
+      document.getElementById('header-date-line').textContent = `Hoy: ${REAL_TODAY.day} de ${MONTHS[REAL_TODAY.month]} ${REAL_TODAY.year} · Guardado local automático`;
+      switchTab('calendar');
+      renderAll();
+      startIntro();
+    };
+  </script>
+</body>
+</html>
